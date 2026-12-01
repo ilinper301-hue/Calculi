@@ -22,6 +22,9 @@ jobs:
       - name: Tests del motor
         run: node tests/test_motor.js
 
+      - name: Tests de las piedrecitas
+        run: node tests/test_piedras.js
+
       - name: Generar index.html
         run: python3 tools/build.py
 
