@@ -13,7 +13,7 @@ SC.tut = () => {
   <div class="acts">${TUT ? `<button class="bt sec" onclick="TUT--;pintar()">${ico('back', 20, 2.4)}Atrás</button>` : ''}
   ${ult ? `<button class="bt" ${listo ? '' : 'disabled'} onclick="finTutorial()">¡A practicar!</button>` : `<button class="bt" ${listo ? '' : 'disabled'} onclick="TUT++;pintar()">Siguiente${ico('chev', 20, 2.4)}</button>`}</div>`;
 };
-function finTutorial() { const a = alumno(); progreso(a, EID).tut = true; a.mt = Date.now(); guardar(); empezar('guiada'); }
+function finTutorial() { const a = alumno(), antes = clavesPiedras(a); progreso(a, EID).tut = true; PIEDRAS_PEND = nuevasPiedras(a, antes); a.mt = Date.now(); guardar(); empezar('guiada'); }
 
 /* ---------- Sesiones ---------- */
 function empezar(tipo) {
@@ -156,7 +156,7 @@ function siguiente() {
   pintar();
 }
 function terminar() {
-  const a = alumno(), antes = piedrasDe(a);
+  const a = alumno(), antes = clavesPiedras(a);
   if (SES.tipo === 'diario') return terminarDiario(a, antes);
   const estrellas = SES.tipo === 'guiada' ? 3 : estrellasDe(SES.ok, SES.n);
   let mejora = false;
@@ -164,7 +164,7 @@ function terminar() {
   if (SES.tipo === 'reto') { agendar(a, SES.id, estrellas >= 2); guardar(); }
   if (SES.tipo === 'repaso' || SES.tipo === 'problemas') { for (const [id, h] of Object.entries(SES.porTruco)) if (ESTR.get(id)) agendar(a, id, h.reduce((x, y) => x + y, 0) / h.length >= .75); guardar(); }
   if (SES.tipo === 'guiada') { const p = progreso(a, SES.id); if (!p.n) p.n = 1; guardar(); }
-  RES = { estrellas, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: piedrasDe(a) - antes, desde: antes };
+  RES = { estrellas, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: PIEDRAS_PEND.splice(0).concat(nuevasPiedras(a, antes)) };
   SON.fin(); go('res');
 }
 

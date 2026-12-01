@@ -22,7 +22,7 @@ const diarioHoy = a => (a.diario.d || {})[hoy()] !== undefined;
 function terminarDiario(a, antes) {
   const ok = SES.ok, rec = ok > (a.diario.mejor || 0) && !MODO_DOCENTE;
   if (!MODO_DOCENTE) { a.diario.d[hoy()] = Math.max(ok, a.diario.d[hoy()] || 0); if (rec) a.diario.mejor = ok; a.mt = Date.now(); guardar(); }
-  RES = { tipo: 'diario', ok, rec, mejor: a.diario.mejor, nuevas: piedrasDe(a) - antes, desde: antes };
+  RES = { tipo: 'diario', ok, rec, mejor: a.diario.mejor, nuevas: [] };
   SON.fin(); go('res');
 }
 function resDiario(r) {
@@ -33,15 +33,55 @@ function resDiario(r) {
 }
 
 /* ---------- Colección de piedrecitas (los «calculi» romanos) ----------
-   Cada estrella ganada y cada día de cálculo diario dan una piedrecita. Cada una es distinta (color, forma y dibujo);
-   una de cada diez es dorada. No se guarda nada nuevo: se calculan a partir del progreso. */
-const piedrasDe = a => a && !MODO_DOCENTE ? totalEstrellas(a) + Object.keys(a.diario.d || {}).length : 0;
+   Una piedra por logro, siempre en el mismo orden y sin repetirse: 20 por curso (21 en 1.º), con los 6 tipos en cada curso
+   (rocas, cristales, gemas, metales, fósiles y preciosas). Cada truco del curso da una piedra y el resto son hitos del curso.
+   No se guarda nada nuevo: se calcula a partir del progreso. Nombres y dibujos en 46-piedras-datos.js; detalles en docs/piedras.md */
+const PIEDRA_MIN_EST = 2;      // estrellas en un truco para ganar su piedra
+const PIEDRA_HITOS = [10, 25]; // estrellas sumadas en los trucos del curso para los dos hitos de estrellas
+const PTIPOS = ['Roca', 'Cristal', 'Gema', 'Metal', 'Fósil', 'Preciosa'];
+const PTIPO_DES = ['Las rocas son la piel de la Tierra: se forman por fuego, agua o presión durante millones de años.',
+  'Los cristales crecen muy despacito y tienen caras rectas que brillan. ¡Cada uno tiene su forma!',
+  'Las gemas de colores se pulen para hacer collares y adornos. Se usan desde hace miles de años.',
+  'Los metales brillan y se pueden moldear con fuego. Con ellos se hacían monedas, herramientas y joyas.',
+  'Un fósil es el recuerdo de un ser vivo de hace millones de años que se convirtió en piedra.',
+  'Las piedras preciosas son raras y muy duras. ¡Por eso solo las consigues con mucho esfuerzo!'];
+const estDe = (a, id) => (a.e[id] || {}).est || 0;
+const _PC = {};
+function piedrasCurso(c) {
+  const L = ESTR.delCurso(c); if (!L.length) return [];
+  if (_PC[c] && _PC[c].n === L.length) return _PC[c].l;
+  const ids = L.map(e => e.id), nom = PIEDRAS_NOM[c] || [], suma = a => ids.reduce((s, id) => s + estDe(a, id), 0);
+  const E = e => ({ txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
+  const ord = [{ txt: 'Aprende tu primer truco de este curso', ok: a => ids.some(id => (a.e[id] || {}).tut) },
+    ...L.slice(0, 11).map(E),
+    { txt: `Reúne ${PIEDRA_HITOS[0]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[0] },
+    ...L.slice(11).map(E),
+    { txt: `Reúne ${PIEDRA_HITOS[1]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[1] },
+    { txt: 'Prueba todos los trucos del curso (1 estrella en cada uno)', ok: a => ids.every(id => estDe(a, id) >= 1) },
+    { txt: 'Consigue 3 estrellas en todos los trucos del curso', ok: a => ids.every(id => estDe(a, id) >= 3) }];
+  const cuenta = [4, 4, 4, 3, Math.max(1, ord.length - 17), 2];
+  /* el nombre se toma por tipo y orden dentro del tipo (así, con menos trucos, cada tipo conserva sus nombres) */
+  const tam = [4, 4, 4, 3, c === 1 ? 4 : 3, 2], ini = [0, 4, 8, 12, 15, c === 1 ? 19 : 18];
+  const l = ord.map((o, i) => { let t = 0, tope = cuenta[0]; while (i >= tope && t < 5) tope += cuenta[++t];
+    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', txt: o.txt, ok: o.ok }; });
+  _PC[c] = { n: L.length, l }; return l;
+}
+function piedrasGanadas(a) {
+  if (!a || MODO_DOCENTE) return [];
+  const r = []; for (let c = 1; c <= 6; c++) for (const p of piedrasCurso(c)) if (p.ok(a)) r.push(p);
+  return r;
+}
+const piedrasDe = a => piedrasGanadas(a).length;
+const clavePiedra = p => p.c + '.' + p.i;
+const clavesPiedras = a => piedrasGanadas(a).map(clavePiedra);
+const nuevasPiedras = (a, antes) => piedrasGanadas(a).filter(p => !antes.includes(clavePiedra(p)));
+let PIEDRAS_PEND = []; /* piedras ganadas al acabar el tutorial: se anuncian en el resultado de la práctica guiada */
 const PCOL = [['#F87171', '#B91C1C'], ['#FB923C', '#C2410C'], ['#FBBF24', '#B45309'], ['#A3E635', '#4D7C0F'], ['#34D399', '#047857'], ['#22D3EE', '#0E7490'],
   ['#60A5FA', '#1D4ED8'], ['#A78BFA', '#6D28D9'], ['#F472B6', '#BE185D'], ['#94A3B8', '#475569'], ['#D6B58C', '#8A6A3F']];
 const PNOM = ['Ágata', 'Jaspe', 'Ámbar', 'Jade', 'Malaquita', 'Turquesa', 'Lapislázuli', 'Amatista', 'Cuarzo rosa', 'Granito', 'Arenisca'];
-function piedra(k, tam = 64) {
+function piedraGen(k, tam, oro) {
   let x = (k + 1) * 2654435761 % 4294967296; const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const oro = (k + 1) % 10 === 0, [c1, c2] = oro ? ['#FCD34D', '#B45309'] : PCOL[k % PCOL.length];
+  const [c1, c2] = oro ? ['#FCD34D', '#B45309'] : PCOL[k % PCOL.length];
   const pts = []; for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2, rr = 34 + r() * 8; pts.push([50 + Math.cos(t) * rr * 1.1, 52 + Math.sin(t) * rr * .86]); }
   let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 0; i < 12; i++) { const p = pts[i], q = pts[(i + 1) % 12]; d += `Q${p[0]} ${p[1]} ${(p[0] + q[0]) / 2} ${(p[1] + q[1]) / 2}`; } d += 'Z';
   const tipo = Math.floor(r() * 4), id = 'pd' + k;
@@ -52,11 +92,17 @@ function piedra(k, tam = 64) {
   <ellipse cx="50" cy="92" rx="30" ry="4" fill="currentColor" opacity=".12"/><path d="${d}" fill="${c1}"/><g clip-path="url(#${id})">${dib}<path d="M20 70Q50 92 84 66L90 100H10Z" fill="${c2}" opacity=".25"/></g>
   <path d="M32 30Q44 22 58 25" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity="${oro ? .9 : .55}"/>${oro ? '<path d="M74 22l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#fff"/>' : ''}</svg>`;
 }
-const nombrePiedra = k => (k + 1) % 10 === 0 ? 'Piedra dorada' : PNOM[k % PNOM.length];
+/* Dibujo de una piedra: su SVG si ya existe; si no, el dibujo generado de relleno. */
+function piedra(p, tam = 64) {
+  const dib = PIEDRAS_SVG[p.f];
+  if (!dib) return piedraGen(p.c * 30 + p.i, tam, p.t === 5);
+  return dib.replace(/<svg /, `<svg width="${tam}" height="${tam}" aria-hidden="true" `).replace(/(<svg[^>]*>)/, '$1<ellipse cx="50" cy="94" rx="28" ry="3.5" fill="currentColor" opacity=".12"/>');
+}
+const piedraSil = tam => `<svg width="${tam}" height="${tam}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14C74 12 90 30 88 54 86 76 68 90 46 88 24 86 10 70 12 46 14 26 30 15 50 14Z" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="6 5"/><text x="50" y="63" text-anchor="middle" font-size="34" font-family="Fredoka,sans-serif" fill="currentColor" opacity=".45">?</text></svg>`;
 function nuevaPiedra(r) {
-  if (!r.nuevas || r.nuevas < 1) return '';
-  const ks = Array.from({ length: Math.min(3, r.nuevas) }, (_, i) => r.desde + i);
-  return `<button class="nueva-p" onclick="go('piedras')">${ks.map(k => piedra(k, 52)).join('')}<span><b>${r.nuevas === 1 ? '¡Nueva piedrecita!' : `¡${r.nuevas} piedrecitas nuevas!`}</b><small>${esc(ks.map(nombrePiedra).join(', '))} · Ver mi colección</small></span></button>`;
+  const ns = r.nuevas || []; if (!ns.length) return '';
+  const vis = ns.slice(0, 3);
+  return `<button class="nueva-p" onclick="PCUR=${ns[0].c};PCUR_A=alumno().id;go('piedras')">${vis.map(p => piedra(p, 52)).join('')}<span><b>${ns.length === 1 ? '¡Nueva piedrecita!' : `¡${ns.length} piedrecitas nuevas!`}</b><small>${esc(vis.map(p => p.n).join(', '))} · Ver mi colección</small></span></button>`;
 }
 const PDES = ['Se forma dentro de las rocas de los volcanes, capa a capa. Si la cortas, ¡aparecen rayas de colores!',
   'Es muy dura y la luz no la atraviesa. Hace miles de años se usaba para hacer collares y sellos.',
@@ -69,25 +115,31 @@ const PDES = ['Se forma dentro de las rocas de los volcanes, capa a capa. Si la 
   'Es un cuarzo de color rosa suave. El cuarzo es uno de los minerales que más hay en la Tierra.',
   'Nace de lava que se enfría muy despacio bajo tierra. Tiene puntitos de colores y es tan fuerte que se usa en edificios.',
   'Está hecha de granos de arena pegados durante millones de años. Muchas catedrales están construidas con ella.'];
-const descPiedra = k => (k + 1) % 10 === 0 ? 'Una piedra muy especial: se gana cada 10 piedrecitas. ¡Brilla porque has trabajado mucho!' : PDES[k % PDES.length];
-function verPiedra(k) {
-  const n = piedrasDe(alumno()); if (k < 0 || k >= n) return;
+const DESC_NOM = Object.fromEntries(PNOM.map((n, i) => [n, PDES[i]]));
+let PCUR = 0, PCUR_A = '';
+function verCursoP(c) { PCUR = c; pintar(); }
+function verPiedra(c, i) {
+  const L = piedrasCurso(c), p = L[i]; if (!p) return;
+  const gan = piedrasGanadas(alumno()).some(q => q.c === c && q.i === i);
   let o = document.getElementById('pzv'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'pzv'; o.className = 'pzv';
-  o.innerHTML = `<div class="pzv-c" role="dialog" aria-label="${nombrePiedra(k)}">
+  o.innerHTML = `<div class="pzv-c" role="dialog" aria-label="${gan ? p.n : 'Piedra por conseguir'}">
   <button class="pzv-x" onclick="cerrarPiedra()" aria-label="Cerrar">${ico('x', 22)}</button>
-  <div class="pzv-p">${piedra(k, 190)}</div><small class="pzv-n">Piedrecita n.º ${k + 1}</small><h2>${nombrePiedra(k)}</h2><p>${descPiedra(k)}</p>
-  <div class="pzv-nav"><button onclick="verPiedra(${k - 1})" ${k ? '' : 'disabled'} aria-label="Anterior">‹</button><button onclick="verPiedra(${k + 1})" ${k + 1 < n ? '' : 'disabled'} aria-label="Siguiente">›</button></div></div>`;
+  <div class="pzv-p">${gan ? piedra(p, 190) : piedraSil(190)}</div><small class="pzv-n">${PTIPOS[p.t]} · ${c}.º · ${i + 1} de ${L.length}</small><h2>${gan ? p.n : '¿Qué piedra será?'}</h2>
+  <p>${(gan && DESC_NOM[p.n]) || PTIPO_DES[p.t]}</p><p><b>${gan ? 'Lo conseguiste:' : 'Para conseguirla:'}</b> ${esc(p.txt)}</p>
+  <div class="pzv-nav"><button onclick="verPiedra(${c},${i - 1})" ${i ? '' : 'disabled'} aria-label="Anterior">‹</button><button onclick="verPiedra(${c},${i + 1})" ${i + 1 < L.length ? '' : 'disabled'} aria-label="Siguiente">›</button></div></div>`;
   o.onclick = e => { if (e.target === o) cerrarPiedra(); };
-  document.body.appendChild(o); SON.tono(880, .12); SON.tono(1320, .18, 'sine', .08, .08);
+  document.body.appendChild(o); if (gan) { SON.tono(880, .12); SON.tono(1320, .18, 'sine', .08, .08); }
 }
 function cerrarPiedra() { const o = document.getElementById('pzv'); if (o) o.remove(); }
 document.addEventListener('keydown', e => { if (!document.getElementById('pzv')) return; if (e.key === 'Escape') cerrarPiedra(); });
 SC.piedras = () => {
-  const a = alumno(), n = piedrasDe(a), hasta = Math.max(20, Math.ceil((n + 1) / 10) * 10);
+  const a = alumno(), n = piedrasDe(a); if (!PCUR || PCUR_A !== a.id) { PCUR = cursoDe(a); PCUR_A = a.id; }
+  const L = piedrasCurso(PCUR), ok = new Set(piedrasGanadas(a).filter(p => p.c === PCUR).map(p => p.i));
   return `${atras('Inicio', "go('inicio')", 'home')}<h1 class="ttl">Mis piedrecitas</h1>
-  <div class="greet" style="justify-content:flex-start">${mascota(70, 'feliz')}<div><div class="hi" style="font-size:1.4rem">${n} ${n === 1 ? 'piedrecita' : 'piedrecitas'}</div><p>Los romanos contaban con piedrecitas: los <i>calculi</i>. Gana más con estrellas y con el cálculo diario.</p></div></div>
-  <div class="piedras-g">${Array.from({ length: hasta }, (_, k) => k < n ? `<button class="pz" onclick="verPiedra(${k})" aria-label="${nombrePiedra(k)}">${piedra(k, 58)}<small>${nombrePiedra(k)}</small></button>` : `<div class="pz no">${ico('lock', 18)}<small>${(k + 1) % 10 === 0 ? 'Dorada' : '?'}</small></div>`).join('')}</div>`;
+  <div class="greet" style="justify-content:flex-start">${mascota(70, 'feliz')}<div><div class="hi" style="font-size:1.4rem">${n} ${n === 1 ? 'piedrecita' : 'piedrecitas'}</div><p>Los romanos contaban con piedrecitas: los <i>calculi</i>. Cada una se gana con un logro. ¡Toca una para ver cómo conseguirla!</p></div></div>
+  ${chipsCurso(PCUR, 'verCursoP')}<p class="mut" style="margin:4px 0 10px;font-size:.95rem">${ok.size} de ${L.length} en ${nomCurso(PCUR)}</p>
+  <div class="piedras-g">${L.map(p => ok.has(p.i) ? `<button class="pz" onclick="verPiedra(${p.c},${p.i})" aria-label="${p.n}">${piedra(p, 58)}<small>${p.n}</small></button>` : `<button class="pz no" onclick="verPiedra(${p.c},${p.i})" aria-label="Piedra por conseguir">${piedraSil(52)}<small>${PTIPOS[p.t]}</small></button>`).join('')}</div>`;
 };
 
 /* ---------- Modo daltonismo: correcto en azul y error en bermellón (paleta Okabe-Ito), semáforo con letras ---------- */

@@ -14,6 +14,9 @@ Todas las tareas de esta lista están hechas; propón la siguiente mejora a Ivá
 
 - [x] 10. Dibujo de las manos (dedos) rediseñado (18-nov-2026): manos enfrentadas con palma, dedos de distinto largo, pulgar, mano entera de su color (azul o naranja), dedos bajados como nudillos y manga clara; se levantan índice → meñique → pulgar (`dedos` en `20-visual.js`).
 
+- [x] 11. Colección de piedrecitas por logros (1-dic-2026): una piedra por truco y por hito, 6 tipos en cada curso (21 piedras en 1.º, 20 en 2.º-3.º, 19 en 4.º-6.º). Dibujos SVG de 1.º hechos; ver `docs/piedras.md`. Rama `piedras-coleccion`. Sonnet · medio
+- [ ] 12. Añadir los SVG de piedras de 2.º a 6.º a `PIEDRAS_SVG` cuando Iván los tenga (hasta entonces salen con el dibujo generado). Haiku · bajo
+
 ### Solo puede hacerlo Iván (no las tomes tú)
 - Probar en el aula y ajustar; probar en tablet y pizarra digital reales; decidir el nombre de la mascota.
 

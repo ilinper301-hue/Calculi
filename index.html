@@ -1273,7 +1273,7 @@ SC.tut = () => {
   <div class="acts">${TUT ? `<button class="bt sec" onclick="TUT--;pintar()">${ico('back', 20, 2.4)}Atrás</button>` : ''}
   ${ult ? `<button class="bt" ${listo ? '' : 'disabled'} onclick="finTutorial()">¡A practicar!</button>` : `<button class="bt" ${listo ? '' : 'disabled'} onclick="TUT++;pintar()">Siguiente${ico('chev', 20, 2.4)}</button>`}</div>`;
 };
-function finTutorial() { const a = alumno(); progreso(a, EID).tut = true; a.mt = Date.now(); guardar(); empezar('guiada'); }
+function finTutorial() { const a = alumno(), antes = clavesPiedras(a); progreso(a, EID).tut = true; PIEDRAS_PEND = nuevasPiedras(a, antes); a.mt = Date.now(); guardar(); empezar('guiada'); }
 
 /* ---------- Sesiones ---------- */
 function empezar(tipo) {
@@ -1416,7 +1416,7 @@ function siguiente() {
   pintar();
 }
 function terminar() {
-  const a = alumno(), antes = piedrasDe(a);
+  const a = alumno(), antes = clavesPiedras(a);
   if (SES.tipo === 'diario') return terminarDiario(a, antes);
   const estrellas = SES.tipo === 'guiada' ? 3 : estrellasDe(SES.ok, SES.n);
   let mejora = false;
@@ -1424,7 +1424,7 @@ function terminar() {
   if (SES.tipo === 'reto') { agendar(a, SES.id, estrellas >= 2); guardar(); }
   if (SES.tipo === 'repaso' || SES.tipo === 'problemas') { for (const [id, h] of Object.entries(SES.porTruco)) if (ESTR.get(id)) agendar(a, id, h.reduce((x, y) => x + y, 0) / h.length >= .75); guardar(); }
   if (SES.tipo === 'guiada') { const p = progreso(a, SES.id); if (!p.n) p.n = 1; guardar(); }
-  RES = { estrellas, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: piedrasDe(a) - antes, desde: antes };
+  RES = { estrellas, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: PIEDRAS_PEND.splice(0).concat(nuevasPiedras(a, antes)) };
   SON.fin(); go('res');
 }
 
@@ -1466,6 +1466,40 @@ SC.res = () => {
   return `<div class="res pop">${mascota(140, r.estrellas >= 2 ? 'feliz' : 'normal')}<div class="estr">${estrellasHTML(r.estrellas, 3, 50)}</div>
   <h2>${titulo}</h2><p class="mut" style="margin:0;font-size:1.1rem">${det}</p>${nuevaPiedra(r)}${malas}</div>
   <div style="display:flex;flex-direction:column;gap:10px">${sig}<div class="acts"><button class="bt sec" onclick="${otra}">${ico('refresh', 20)}Otra vez</button><button class="bt${sig ? ' sec' : ''}" onclick="${volver}">Seguir${ico('chev', 20, 2.4)}</button></div></div>`;
+};
+
+/* ---- js/46-piedras-datos.js ---- */
+/* Catálogo de piedras: nombre y archivo de dibujo por curso (en el orden de la vitrina) y los dibujos SVG que ya existen.
+   Si una piedra no tiene dibujo, se muestra una silueta con «?». Para añadir uno: poner su SVG en PIEDRAS_SVG con la clave del archivo. Ver docs/piedras.md */
+const PIEDRAS_NOM = {
+  1: [["Arenisca","arenisca"],["Granito","granito"],["Pizarra","pizarra"],["Canto rodado","canto-rodado"],["Cuarzo","cuarzo"],["Calcita","calcita"],["Feldespato","feldespato"],["Sal gema","sal-gema"],["Ágata","agata"],["Jaspe","jaspe"],["Jade","jade"],["Malaquita","malaquita"],["Pirita","pirita"],["Cobre nativo","cobre-nativo"],["Hematites","hematites"],["Concha fósil","concha-fosil"],["Amonites","amonites"],["Diente de tiburón","diente-tiburon"],["Cangrejo fósil","cangrejo-fosil"],["Rubí","rubi"],["Esmeralda","esmeralda"]],
+  2: [["Caliza","caliza"],["Basalto","basalto"],["Piedra pómez","piedra-pomez"],["Conglomerado","conglomerado"],["Cuarzo ahumado","cuarzo-ahumado"],["Amatista","amatista"],["Fluorita","fluorita"],["Mica","mica"],["Turquesa","turquesa"],["Lapislázuli","lapislazuli"],["Cornalina","cornalina"],["Aventurina","aventurina"],["Galena","galena"],["Magnetita","magnetita"],["Calcopirita","calcopirita"],["Erizo de mar fósil","erizo-fosil"],["Coral fósil","coral-fosil"],["Hoja fósil","hoja-fosil"],["Zafiro","zafiro"],["Topacio","topacio"]],
+  3: [["Mármol","marmol"],["Cuarcita","cuarcita"],["Toba volcánica","toba"],["Gneis","gneis"],["Citrino","citrino"],["Selenita","selenita"],["Baritina","baritina"],["Aragonito","aragonito"],["Sodalita","sodalita"],["Amazonita","amazonita"],["Rodonita","rodonita"],["Crisoprasa","crisoprasa"],["Bornita","bornita"],["Cinabrio","cinabrio"],["Estibina","estibina"],["Trilobites","trilobites"],["Belemnite","belemnite"],["Crinoideo","crinoideo"],["Granate","granate"],["Aguamarina","aguamarina"]],
+  4: [["Esquisto","esquisto"],["Diorita","diorita"],["Pórfido","porfido"],["Serpentinita","serpentinita"],["Cuarzo rosa","cuarzo-rosa"],["Celestina","celestina"],["Azufre","azufre"],["Apatito","apatito"],["Ojo de tigre","ojo-tigre"],["Piedra de luna","piedra-luna"],["Heliotropo","heliotropo"],["Unakita","unakita"],["Plata nativa","plata-nativa"],["Bismuto","bismuto"],["Limonita","limonita"],["Madera petrificada","madera-petrificada"],["Helecho fósil","helecho-fosil"],["Huevo de dinosaurio","huevo-dinosaurio"],["Tanzanita","tanzanita"],["Peridoto","peridoto"]],
+  5: [["Obsidiana","obsidiana"],["Sílex","silex"],["Carbón","carbon"],["Gabro","gabro"],["Turmalina","turmalina"],["Estaurolita","estaurolita"],["Vanadinita","vanadinita"],["Rodocrosita","rodocrosita"],["Labradorita","labradorita"],["Crisocola","crisocola"],["Larimar","larimar"],["Sugilita","sugilita"],["Casiterita","casiterita"],["Cromita","cromita"],["Pirolusita","pirolusita"],["Ámbar","ambar"],["Pez fósil","pez-fosil"],["Diente de dinosaurio","diente-dinosaurio"],["Alejandrita","alejandrita"],["Ópalo de fuego","opalo-fuego"]],
+  6: [["Geoda","geoda"],["Ónice","onice"],["Lava cordada","lava-cordada"],["Fulgurita","fulgurita"],["Wulfenita","wulfenita"],["Cianita","cianita"],["Rosa del desierto","rosa-desierto"],["Cuarzo rutilado","cuarzo-rutilado"],["Ópalo","opalo"],["Charoíta","charoita"],["Ojo de halcón","ojo-halcon"],["Azurita","azurita"],["Oro nativo","oro-nativo"],["Platino","platino"],["Mercurio nativo","mercurio"],["Ámbar con insecto","ambar-insecto"],["Huella de dinosaurio","huella-dinosaurio"],["Nautilo fósil","nautilo"],["Diamante","diamante"],["Meteorito","meteorito"]],
+};
+const PIEDRAS_SVG = {
+  "arenisca": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M12 61 19 36 42 17 70 23 89 47 83 73 58 85 25 79Z\" fill=\"#D9B784\" stroke=\"#AC885A\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M32 46h3m15-5h3m14 7h3M24 59h3m22 0h3m13 14h3m-30 2h3\" fill=\"none\" stroke=\"#AC885A\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M12 61 43 69 70 58 89 47 83 73 58 85 25 79Z\" fill=\"#BC9664\" opacity=\"1\"/><path d=\"M23 39 43 23 66 28 44 34 29 47Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "granito": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 59 23 28 51 15 79 29 89 58 74 83 31 85Z\" fill=\"#D0CFCC\" stroke=\"#93969A\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m24 37 10-5 5 9-9 5Zm28-13 12 4-2 10-11-3Zm12 25 12-4 5 11-11 5ZM36 62l11-6 7 11-12 5Z\" fill=\"#C68E8C\"/><path d=\"m44 40 7-4 5 7-8 5ZM20 55l7-4 5 8-8 4Zm39 18 7-4 5 6-7 5ZM76 35l5 4-5 6-5-5Z\" fill=\"#62666B\"/><path d=\"M11 59 44 70 89 58 74 83 31 85Z\" fill=\"#ACADB0\" opacity=\"1\"/><path d=\"M25 28 51 19 67 25 40 29 22 44Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "pizarra": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m10 57 23-25 43-9 14 26-13 25-43 8Z\" fill=\"#586B7C\" stroke=\"#354655\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m10 57 25 10 55-18-13 25-43 8Z\" fill=\"#40515F\"/><path d=\"M30 72 76 58M40 77 80 64\" fill=\"none\" stroke=\"#788A99\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"m19 51 19-16 34-7-13 10-26 8Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "canto-rodado": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 51a39 30 0 1 0 78 0a39 30 0 1 0-78 0Z\" fill=\"#BCC3C8\" stroke=\"#89939C\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M14 62Q51 78 88 46Q94 68 64 79Q29 88 14 62Z\" fill=\"#9DA7AF\" opacity=\"1\"/><path d=\"M20 39Q27 24 48 29Q58 35 38 41Q25 45 20 39Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "cuarzo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m24 79-2-42 28-28 27 28 4 43-29 12Z\" fill=\"#E0EDF0\" stroke=\"#A3BBC5\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m50 9 27 28-25 11-30-11Z\" fill=\"#F2F8FA\"/><path d=\"m22 37 30 11v44M50 9l2 39\" fill=\"none\" stroke=\"#A3BBC5\" stroke-width=\"2\"/><path d=\"M50 9 52 48 52 92 81 80 77 37Z\" fill=\"#BED3DD\" opacity=\"1\"/><path d=\"m29 40 8 4 2 32-8-4Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "calcita": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m13 37 39-20 35 17-17 49-40 4Z\" fill=\"#EAC77B\" stroke=\"#BC944A\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m13 37 39-20 35 17-36 15Z\" fill=\"#F7E3B1\"/><path d=\"m51 49-21 38\" stroke=\"#BC944A\" stroke-width=\"2.5\"/><path d=\"m51 49 36-15-17 49-40 4Z\" fill=\"#D9AB56\" opacity=\"1\"/><path d=\"m23 36 28-14 17 8-26 11Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "feldespato": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m12 46 20-27 42 5 15 31-23 29-43-5Z\" fill=\"#E5A294\" stroke=\"#B97970\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m32 19 42 5 15 31-36 1Z\" fill=\"#F2BFB2\"/><path d=\"m32 19 21 37 13 28\" fill=\"none\" stroke=\"#B97970\" stroke-width=\"2.5\"/><path d=\"m12 46 41 10 36-1-23 29-43-5Z\" fill=\"#C88478\" opacity=\"1\"/><path d=\"m22 42 12-17 27 3-23 7Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "sal-gema": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m12 47 24-13 26 13v32L36 91 12 78Z\" fill=\"#F1F4F4\" stroke=\"#AABBC2\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m36 60 26-13v32L36 91Z\" fill=\"#C8D6DB\"/><path d=\"m12 47 24 13 26-13-26-13Z\" fill=\"#FFFFFF\"/><path d=\"m38 24 24-13 26 13v33L62 70 38 57Z\" fill=\"#F1F4F4\" stroke=\"#AABBC2\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m62 37 26-13v33L62 70Z\" fill=\"#C8D6DB\"/><path d=\"m38 24 24 13 26-13-26-13Z\" fill=\"#FFFFFF\"/><path d=\"m43 27 5 3v23l-5-3Z\" fill=\"#FFFFFF\" opacity=\".65\"/></svg>",
+  "agata": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 51Q13 19 47 12Q79 10 89 44Q94 74 65 87Q30 96 14 71Z\" fill=\"#C76B59\" stroke=\"#9D4A3E\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M22 50Q24 27 48 24Q73 22 77 46Q81 69 61 76Q36 83 25 65Z\" fill=\"#F0C3A6\"/><path d=\"M31 49Q34 34 50 34Q66 32 68 48Q71 62 57 67Q40 71 33 60Z\" fill=\"#B95749\"/><path d=\"M40 49Q50 37 59 48Q65 60 50 60Q40 59 40 49Z\" fill=\"#F0C3A6\"/><path d=\"M16 70Q50 96 87 53Q86 78 65 87Q32 95 16 70Z\" fill=\"#9D4A3E\" opacity=\"0.4\"/><path d=\"M20 38Q30 17 51 18L49 23Q31 24 24 40Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "jaspe": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 54Q14 25 43 18L72 22 89 49 81 76 48 87 20 73Z\" fill=\"#D98B45\" stroke=\"#AC6331\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m27 48 20-10 20 7-18 12Z\" fill=\"#E5A05C\"/><path d=\"M11 54 43 69 89 49 81 76 48 87 20 73Z\" fill=\"#B96A32\" opacity=\"1\"/><path d=\"M22 40 44 23 66 27 45 32 30 44Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "jade": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 53Q10 25 43 17Q76 9 87 42Q97 73 64 85Q25 95 11 53Z\" fill=\"#89BD69\" stroke=\"#568B48\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M25 51Q44 32 66 47L53 64Z\" fill=\"#A4CE83\"/><path d=\"M13 62Q50 83 88 42Q98 73 64 85Q28 93 13 62Z\" fill=\"#639D50\" opacity=\"1\"/><path d=\"M20 36Q30 20 49 27Q58 35 37 40Q23 44 20 36Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "malaquita": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 49Q14 18 48 13Q85 13 89 49Q93 80 58 88Q20 91 11 49Z\" fill=\"#5BB37D\" stroke=\"#236C4D\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M15 47Q47 11 83 40M15 61Q47 24 87 53M23 75Q52 42 83 66M40 84Q60 60 74 77\" fill=\"none\" stroke=\"#236C4D\" stroke-width=\"7\"/><path d=\"M18 72Q55 95 87 54Q88 81 58 88Q31 91 18 72Z\" fill=\"#236C4D\" opacity=\"0.4\"/><path d=\"M22 34Q34 20 49 20L47 25Q34 26 25 38Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "pirita": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m12 47 24-13 26 13v32L36 91 12 78Z\" fill=\"#D6AF4C\" stroke=\"#94732F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m36 60 26-13v32L36 91Z\" fill=\"#A98332\"/><path d=\"m12 47 24 13 26-13-26-13Z\" fill=\"#F2D779\"/><path d=\"m38 24 24-13 26 13v33L62 70 38 57Z\" fill=\"#D6AF4C\" stroke=\"#94732F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m62 37 26-13v33L62 70Z\" fill=\"#A98332\"/><path d=\"m38 24 24 13 26-13-26-13Z\" fill=\"#F2D779\"/><path d=\"m43 27 5 3v23l-5-3Z\" fill=\"#FFFFFF\" opacity=\".65\"/></svg>",
+  "cobre-nativo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m38 88-5-18-18-7-5-13 9-5 14 11 6-17-12-17 8-10 13 20 11-22 11 5-10 27 18-11 12 9-14 13-16 6-4 25Z\" fill=\"#C77C55\" stroke=\"#955137\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m48 82 2-29 28-15 12 2-14 13-16 6-4 25Z\" fill=\"#A45B3D\" opacity=\"1\"/><path d=\"m35 18 12 23-7 20-6-4 7-18-11-17Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "hematites": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M11 53 24 26 56 15 82 31 89 59 70 83 35 86Z\" fill=\"#7F8B97\" stroke=\"#4B5864\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m24 26 32-11 26 16-32 19Z\" fill=\"#D3DBE0\"/><path d=\"m24 26 26 24v20\" fill=\"none\" stroke=\"#AAB7C0\" stroke-width=\"2\"/><path d=\"m11 53 39 17 39-11-19 24-35 3Z\" fill=\"#4B5864\" opacity=\"1\"/><path d=\"m25 33 28-12 11 5-29 14Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "concha-fosil": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M45 87 13 59Q2 36 24 23Q36 8 50 17Q65 8 77 23Q98 36 87 59L55 87Z\" fill=\"#E9D8B5\" stroke=\"#B7A17A\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m45 87-19-60M48 85 39 20M52 85l9-65M55 87l20-60M44 85 15 47M56 85l29-38\" fill=\"none\" stroke=\"#C6B18A\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M16 56 45 87H55L87 59Q57 76 16 56Z\" fill=\"#C6B18A\" opacity=\"0.4\"/><path d=\"M20 37Q30 20 44 22L42 27Q30 27 23 41Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "amonites": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M83 69Q70 91 42 87Q11 83 10 52Q10 20 41 13Q72 5 86 32Q97 55 77 72L61 59Q76 44 62 31Q43 17 30 35Q16 57 36 70Q52 81 64 64Z\" fill=\"#C19A72\" stroke=\"#896647\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M61 59Q77 39 57 30Q38 21 30 39Q22 57 40 65Q55 70 59 55Q61 44 49 42Q38 42 41 52\" fill=\"none\" stroke=\"#896647\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"m18 35 12 7m7-25 5 13m15-15-3 13m21-4-10 11M14 57l13-3m-3 19 10-11m12 24 2-13\" fill=\"none\" stroke=\"#896647\" stroke-width=\"2.5\"/><path d=\"M82 67Q62 92 33 83Q11 75 10 52Q23 77 46 76Q65 78 77 60Z\" fill=\"#A77C55\" opacity=\"1\"/><path d=\"M20 29Q31 16 48 18L46 23Q31 21 23 33Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "diente-tiburon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M24 66C24 76 30 86 38 88 44 82 46 78 50 76 54 78 56 82 62 88 70 86 76 76 76 66Z\" fill=\"#B3AB9D\" stroke=\"#6A6358\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M50 10C54 30 70 52 76 66H24C30 52 46 30 50 10Z\" fill=\"#6B747C\" stroke=\"#444C54\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M50 10C54 30 70 52 76 66H50Z\" fill=\"#4F5961\"/><path d=\"M47 26C44 38 39 51 34 62H41C43 51 45 39 47 26Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "rubi": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m25 17 50 0 15 25-40 46L10 42Z\" fill=\"#D53653\" stroke=\"#93213B\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m10 42 40 46-17-46Z\" fill=\"#B42643\"/><path d=\"m25 17 8 25h34l8-25Z\" fill=\"#F16A7D\"/><path d=\"m25 17-15 25h23Zm50 0-8 25h23Z\" fill=\"#E64C65\"/><path d=\"m67 42-17 46 40-46Z\" fill=\"#93213B\" opacity=\"1\"/><path d=\"m30 21 27 0-21 8Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
+  "esmeralda": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"m29 11 42 0 15 16v46L71 89H29L14 73V27Z\" fill=\"#27A477\" stroke=\"#176D51\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"m29 11 9 17h24l9-17Z\" fill=\"#82D8B2\"/><path d=\"m14 27 15-16 9 17-9 9v26l-15 10Z\" fill=\"#53C496\"/><path d=\"m29 89 9-17h24l9 17Z\" fill=\"#176D51\"/><path d=\"m38 28 24 0 9 9v26l-9 9H38l-9-9V37Z\" fill=\"#27A477\" stroke=\"#176D51\" stroke-width=\"1.5\"/><path d=\"m71 11 15 16v46L71 89l-9-17 9-9V37l-9-9Z\" fill=\"#19835F\" opacity=\"1\"/><path d=\"m32 16 25 0-17 7Z\" fill=\"#FFFFFF\" opacity=\".4\"/></svg>",
 };
 
 /* ---- js/47-toca.js ---- */
@@ -1564,7 +1598,7 @@ const diarioHoy = a => (a.diario.d || {})[hoy()] !== undefined;
 function terminarDiario(a, antes) {
   const ok = SES.ok, rec = ok > (a.diario.mejor || 0) && !MODO_DOCENTE;
   if (!MODO_DOCENTE) { a.diario.d[hoy()] = Math.max(ok, a.diario.d[hoy()] || 0); if (rec) a.diario.mejor = ok; a.mt = Date.now(); guardar(); }
-  RES = { tipo: 'diario', ok, rec, mejor: a.diario.mejor, nuevas: piedrasDe(a) - antes, desde: antes };
+  RES = { tipo: 'diario', ok, rec, mejor: a.diario.mejor, nuevas: [] };
   SON.fin(); go('res');
 }
 function resDiario(r) {
@@ -1575,15 +1609,55 @@ function resDiario(r) {
 }
 
 /* ---------- Colección de piedrecitas (los «calculi» romanos) ----------
-   Cada estrella ganada y cada día de cálculo diario dan una piedrecita. Cada una es distinta (color, forma y dibujo);
-   una de cada diez es dorada. No se guarda nada nuevo: se calculan a partir del progreso. */
-const piedrasDe = a => a && !MODO_DOCENTE ? totalEstrellas(a) + Object.keys(a.diario.d || {}).length : 0;
+   Una piedra por logro, siempre en el mismo orden y sin repetirse: 20 por curso (21 en 1.º), con los 6 tipos en cada curso
+   (rocas, cristales, gemas, metales, fósiles y preciosas). Cada truco del curso da una piedra y el resto son hitos del curso.
+   No se guarda nada nuevo: se calcula a partir del progreso. Nombres y dibujos en 46-piedras-datos.js; detalles en docs/piedras.md */
+const PIEDRA_MIN_EST = 2;      // estrellas en un truco para ganar su piedra
+const PIEDRA_HITOS = [10, 25]; // estrellas sumadas en los trucos del curso para los dos hitos de estrellas
+const PTIPOS = ['Roca', 'Cristal', 'Gema', 'Metal', 'Fósil', 'Preciosa'];
+const PTIPO_DES = ['Las rocas son la piel de la Tierra: se forman por fuego, agua o presión durante millones de años.',
+  'Los cristales crecen muy despacito y tienen caras rectas que brillan. ¡Cada uno tiene su forma!',
+  'Las gemas de colores se pulen para hacer collares y adornos. Se usan desde hace miles de años.',
+  'Los metales brillan y se pueden moldear con fuego. Con ellos se hacían monedas, herramientas y joyas.',
+  'Un fósil es el recuerdo de un ser vivo de hace millones de años que se convirtió en piedra.',
+  'Las piedras preciosas son raras y muy duras. ¡Por eso solo las consigues con mucho esfuerzo!'];
+const estDe = (a, id) => (a.e[id] || {}).est || 0;
+const _PC = {};
+function piedrasCurso(c) {
+  const L = ESTR.delCurso(c); if (!L.length) return [];
+  if (_PC[c] && _PC[c].n === L.length) return _PC[c].l;
+  const ids = L.map(e => e.id), nom = PIEDRAS_NOM[c] || [], suma = a => ids.reduce((s, id) => s + estDe(a, id), 0);
+  const E = e => ({ txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
+  const ord = [{ txt: 'Aprende tu primer truco de este curso', ok: a => ids.some(id => (a.e[id] || {}).tut) },
+    ...L.slice(0, 11).map(E),
+    { txt: `Reúne ${PIEDRA_HITOS[0]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[0] },
+    ...L.slice(11).map(E),
+    { txt: `Reúne ${PIEDRA_HITOS[1]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[1] },
+    { txt: 'Prueba todos los trucos del curso (1 estrella en cada uno)', ok: a => ids.every(id => estDe(a, id) >= 1) },
+    { txt: 'Consigue 3 estrellas en todos los trucos del curso', ok: a => ids.every(id => estDe(a, id) >= 3) }];
+  const cuenta = [4, 4, 4, 3, Math.max(1, ord.length - 17), 2];
+  /* el nombre se toma por tipo y orden dentro del tipo (así, con menos trucos, cada tipo conserva sus nombres) */
+  const tam = [4, 4, 4, 3, c === 1 ? 4 : 3, 2], ini = [0, 4, 8, 12, 15, c === 1 ? 19 : 18];
+  const l = ord.map((o, i) => { let t = 0, tope = cuenta[0]; while (i >= tope && t < 5) tope += cuenta[++t];
+    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', txt: o.txt, ok: o.ok }; });
+  _PC[c] = { n: L.length, l }; return l;
+}
+function piedrasGanadas(a) {
+  if (!a || MODO_DOCENTE) return [];
+  const r = []; for (let c = 1; c <= 6; c++) for (const p of piedrasCurso(c)) if (p.ok(a)) r.push(p);
+  return r;
+}
+const piedrasDe = a => piedrasGanadas(a).length;
+const clavePiedra = p => p.c + '.' + p.i;
+const clavesPiedras = a => piedrasGanadas(a).map(clavePiedra);
+const nuevasPiedras = (a, antes) => piedrasGanadas(a).filter(p => !antes.includes(clavePiedra(p)));
+let PIEDRAS_PEND = []; /* piedras ganadas al acabar el tutorial: se anuncian en el resultado de la práctica guiada */
 const PCOL = [['#F87171', '#B91C1C'], ['#FB923C', '#C2410C'], ['#FBBF24', '#B45309'], ['#A3E635', '#4D7C0F'], ['#34D399', '#047857'], ['#22D3EE', '#0E7490'],
   ['#60A5FA', '#1D4ED8'], ['#A78BFA', '#6D28D9'], ['#F472B6', '#BE185D'], ['#94A3B8', '#475569'], ['#D6B58C', '#8A6A3F']];
 const PNOM = ['Ágata', 'Jaspe', 'Ámbar', 'Jade', 'Malaquita', 'Turquesa', 'Lapislázuli', 'Amatista', 'Cuarzo rosa', 'Granito', 'Arenisca'];
-function piedra(k, tam = 64) {
+function piedraGen(k, tam, oro) {
   let x = (k + 1) * 2654435761 % 4294967296; const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const oro = (k + 1) % 10 === 0, [c1, c2] = oro ? ['#FCD34D', '#B45309'] : PCOL[k % PCOL.length];
+  const [c1, c2] = oro ? ['#FCD34D', '#B45309'] : PCOL[k % PCOL.length];
   const pts = []; for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2, rr = 34 + r() * 8; pts.push([50 + Math.cos(t) * rr * 1.1, 52 + Math.sin(t) * rr * .86]); }
   let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 0; i < 12; i++) { const p = pts[i], q = pts[(i + 1) % 12]; d += `Q${p[0]} ${p[1]} ${(p[0] + q[0]) / 2} ${(p[1] + q[1]) / 2}`; } d += 'Z';
   const tipo = Math.floor(r() * 4), id = 'pd' + k;
@@ -1594,11 +1668,17 @@ function piedra(k, tam = 64) {
   <ellipse cx="50" cy="92" rx="30" ry="4" fill="currentColor" opacity=".12"/><path d="${d}" fill="${c1}"/><g clip-path="url(#${id})">${dib}<path d="M20 70Q50 92 84 66L90 100H10Z" fill="${c2}" opacity=".25"/></g>
   <path d="M32 30Q44 22 58 25" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity="${oro ? .9 : .55}"/>${oro ? '<path d="M74 22l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#fff"/>' : ''}</svg>`;
 }
-const nombrePiedra = k => (k + 1) % 10 === 0 ? 'Piedra dorada' : PNOM[k % PNOM.length];
+/* Dibujo de una piedra: su SVG si ya existe; si no, el dibujo generado de relleno. */
+function piedra(p, tam = 64) {
+  const dib = PIEDRAS_SVG[p.f];
+  if (!dib) return piedraGen(p.c * 30 + p.i, tam, p.t === 5);
+  return dib.replace(/<svg /, `<svg width="${tam}" height="${tam}" aria-hidden="true" `).replace(/(<svg[^>]*>)/, '$1<ellipse cx="50" cy="94" rx="28" ry="3.5" fill="currentColor" opacity=".12"/>');
+}
+const piedraSil = tam => `<svg width="${tam}" height="${tam}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14C74 12 90 30 88 54 86 76 68 90 46 88 24 86 10 70 12 46 14 26 30 15 50 14Z" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="6 5"/><text x="50" y="63" text-anchor="middle" font-size="34" font-family="Fredoka,sans-serif" fill="currentColor" opacity=".45">?</text></svg>`;
 function nuevaPiedra(r) {
-  if (!r.nuevas || r.nuevas < 1) return '';
-  const ks = Array.from({ length: Math.min(3, r.nuevas) }, (_, i) => r.desde + i);
-  return `<button class="nueva-p" onclick="go('piedras')">${ks.map(k => piedra(k, 52)).join('')}<span><b>${r.nuevas === 1 ? '¡Nueva piedrecita!' : `¡${r.nuevas} piedrecitas nuevas!`}</b><small>${esc(ks.map(nombrePiedra).join(', '))} · Ver mi colección</small></span></button>`;
+  const ns = r.nuevas || []; if (!ns.length) return '';
+  const vis = ns.slice(0, 3);
+  return `<button class="nueva-p" onclick="PCUR=${ns[0].c};PCUR_A=alumno().id;go('piedras')">${vis.map(p => piedra(p, 52)).join('')}<span><b>${ns.length === 1 ? '¡Nueva piedrecita!' : `¡${ns.length} piedrecitas nuevas!`}</b><small>${esc(vis.map(p => p.n).join(', '))} · Ver mi colección</small></span></button>`;
 }
 const PDES = ['Se forma dentro de las rocas de los volcanes, capa a capa. Si la cortas, ¡aparecen rayas de colores!',
   'Es muy dura y la luz no la atraviesa. Hace miles de años se usaba para hacer collares y sellos.',
@@ -1611,25 +1691,31 @@ const PDES = ['Se forma dentro de las rocas de los volcanes, capa a capa. Si la 
   'Es un cuarzo de color rosa suave. El cuarzo es uno de los minerales que más hay en la Tierra.',
   'Nace de lava que se enfría muy despacio bajo tierra. Tiene puntitos de colores y es tan fuerte que se usa en edificios.',
   'Está hecha de granos de arena pegados durante millones de años. Muchas catedrales están construidas con ella.'];
-const descPiedra = k => (k + 1) % 10 === 0 ? 'Una piedra muy especial: se gana cada 10 piedrecitas. ¡Brilla porque has trabajado mucho!' : PDES[k % PDES.length];
-function verPiedra(k) {
-  const n = piedrasDe(alumno()); if (k < 0 || k >= n) return;
+const DESC_NOM = Object.fromEntries(PNOM.map((n, i) => [n, PDES[i]]));
+let PCUR = 0, PCUR_A = '';
+function verCursoP(c) { PCUR = c; pintar(); }
+function verPiedra(c, i) {
+  const L = piedrasCurso(c), p = L[i]; if (!p) return;
+  const gan = piedrasGanadas(alumno()).some(q => q.c === c && q.i === i);
   let o = document.getElementById('pzv'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'pzv'; o.className = 'pzv';
-  o.innerHTML = `<div class="pzv-c" role="dialog" aria-label="${nombrePiedra(k)}">
+  o.innerHTML = `<div class="pzv-c" role="dialog" aria-label="${gan ? p.n : 'Piedra por conseguir'}">
   <button class="pzv-x" onclick="cerrarPiedra()" aria-label="Cerrar">${ico('x', 22)}</button>
-  <div class="pzv-p">${piedra(k, 190)}</div><small class="pzv-n">Piedrecita n.º ${k + 1}</small><h2>${nombrePiedra(k)}</h2><p>${descPiedra(k)}</p>
-  <div class="pzv-nav"><button onclick="verPiedra(${k - 1})" ${k ? '' : 'disabled'} aria-label="Anterior">‹</button><button onclick="verPiedra(${k + 1})" ${k + 1 < n ? '' : 'disabled'} aria-label="Siguiente">›</button></div></div>`;
+  <div class="pzv-p">${gan ? piedra(p, 190) : piedraSil(190)}</div><small class="pzv-n">${PTIPOS[p.t]} · ${c}.º · ${i + 1} de ${L.length}</small><h2>${gan ? p.n : '¿Qué piedra será?'}</h2>
+  <p>${(gan && DESC_NOM[p.n]) || PTIPO_DES[p.t]}</p><p><b>${gan ? 'Lo conseguiste:' : 'Para conseguirla:'}</b> ${esc(p.txt)}</p>
+  <div class="pzv-nav"><button onclick="verPiedra(${c},${i - 1})" ${i ? '' : 'disabled'} aria-label="Anterior">‹</button><button onclick="verPiedra(${c},${i + 1})" ${i + 1 < L.length ? '' : 'disabled'} aria-label="Siguiente">›</button></div></div>`;
   o.onclick = e => { if (e.target === o) cerrarPiedra(); };
-  document.body.appendChild(o); SON.tono(880, .12); SON.tono(1320, .18, 'sine', .08, .08);
+  document.body.appendChild(o); if (gan) { SON.tono(880, .12); SON.tono(1320, .18, 'sine', .08, .08); }
 }
 function cerrarPiedra() { const o = document.getElementById('pzv'); if (o) o.remove(); }
 document.addEventListener('keydown', e => { if (!document.getElementById('pzv')) return; if (e.key === 'Escape') cerrarPiedra(); });
 SC.piedras = () => {
-  const a = alumno(), n = piedrasDe(a), hasta = Math.max(20, Math.ceil((n + 1) / 10) * 10);
+  const a = alumno(), n = piedrasDe(a); if (!PCUR || PCUR_A !== a.id) { PCUR = cursoDe(a); PCUR_A = a.id; }
+  const L = piedrasCurso(PCUR), ok = new Set(piedrasGanadas(a).filter(p => p.c === PCUR).map(p => p.i));
   return `${atras('Inicio', "go('inicio')", 'home')}<h1 class="ttl">Mis piedrecitas</h1>
-  <div class="greet" style="justify-content:flex-start">${mascota(70, 'feliz')}<div><div class="hi" style="font-size:1.4rem">${n} ${n === 1 ? 'piedrecita' : 'piedrecitas'}</div><p>Los romanos contaban con piedrecitas: los <i>calculi</i>. Gana más con estrellas y con el cálculo diario.</p></div></div>
-  <div class="piedras-g">${Array.from({ length: hasta }, (_, k) => k < n ? `<button class="pz" onclick="verPiedra(${k})" aria-label="${nombrePiedra(k)}">${piedra(k, 58)}<small>${nombrePiedra(k)}</small></button>` : `<div class="pz no">${ico('lock', 18)}<small>${(k + 1) % 10 === 0 ? 'Dorada' : '?'}</small></div>`).join('')}</div>`;
+  <div class="greet" style="justify-content:flex-start">${mascota(70, 'feliz')}<div><div class="hi" style="font-size:1.4rem">${n} ${n === 1 ? 'piedrecita' : 'piedrecitas'}</div><p>Los romanos contaban con piedrecitas: los <i>calculi</i>. Cada una se gana con un logro. ¡Toca una para ver cómo conseguirla!</p></div></div>
+  ${chipsCurso(PCUR, 'verCursoP')}<p class="mut" style="margin:4px 0 10px;font-size:.95rem">${ok.size} de ${L.length} en ${nomCurso(PCUR)}</p>
+  <div class="piedras-g">${L.map(p => ok.has(p.i) ? `<button class="pz" onclick="verPiedra(${p.c},${p.i})" aria-label="${p.n}">${piedra(p, 58)}<small>${p.n}</small></button>` : `<button class="pz no" onclick="verPiedra(${p.c},${p.i})" aria-label="Piedra por conseguir">${piedraSil(52)}<small>${PTIPOS[p.t]}</small></button>`).join('')}</div>`;
 };
 
 /* ---------- Modo daltonismo: correcto en azul y error en bermellón (paleta Okabe-Ito), semáforo con letras ---------- */
