@@ -125,7 +125,7 @@ SC.inicio = () => {
   <button class="lc" onclick="abrirAula('duelo')"><span class="ico">${ico('users', 24)}</span><span class="tx2"><b>Duelo por equipos</b><small>Azul contra naranja en la pizarra</small></span></button>`
   : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}
   </div>
-  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${piedra(Math.max(0, piedrasDe(a) - 1), 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
+  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
   ${MODO_DOCENTE ? '' : `<button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button>`}`;
 };
 

@@ -1197,7 +1197,7 @@ SC.inicio = () => {
   <button class="lc" onclick="abrirAula('duelo')"><span class="ico">${ico('users', 24)}</span><span class="tx2"><b>Duelo por equipos</b><small>Azul contra naranja en la pizarra</small></span></button>`
   : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}
   </div>
-  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${piedra(Math.max(0, piedrasDe(a) - 1), 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
+  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
   ${MODO_DOCENTE ? '' : `<button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button>`}`;
 };
 
@@ -1674,6 +1674,8 @@ function piedra(p, tam = 64) {
   if (!dib) return piedraGen(p.c * 30 + p.i, tam, p.t === 5);
   return dib.replace(/<svg /, `<svg width="${tam}" height="${tam}" aria-hidden="true" `).replace(/(<svg[^>]*>)/, '$1<ellipse cx="50" cy="94" rx="28" ry="3.5" fill="currentColor" opacity=".12"/>');
 }
+/* Icono del botón de inicio: la última piedra ganada, o la silueta si aún no tiene ninguna. */
+const ultimaPiedra = (a, tam) => { const g = piedrasGanadas(a); return g.length ? piedra(g[g.length - 1], tam) : piedraSil(tam); };
 const piedraSil = tam => `<svg width="${tam}" height="${tam}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14C74 12 90 30 88 54 86 76 68 90 46 88 24 86 10 70 12 46 14 26 30 15 50 14Z" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="6 5"/><text x="50" y="63" text-anchor="middle" font-size="34" font-family="Fredoka,sans-serif" fill="currentColor" opacity=".45">?</text></svg>`;
 function nuevaPiedra(r) {
   const ns = r.nuevas || []; if (!ns.length) return '';

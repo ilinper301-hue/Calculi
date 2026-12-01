@@ -30,5 +30,7 @@ const uno = { e: { versincontar: { tut: true, est: 1 } }, diario: { d: {} } };
 console.log('alumno con 1 truco visto (1 estrella):', piedrasGanadas(uno).map(p => p.n).join(', ') || 'ninguna');
 const dos = { e: { versincontar: { tut: true, est: 2 }, masmenos1: { tut: true, est: 3 } }, diario: { d: {} } };
 console.log('con 2 trucos (2★ y 3★):', piedrasGanadas(dos).map(p => p.n).join(', '));
+// ningún archivo debe llamar a piedra() con un número (formato antiguo): rompía la pantalla de inicio
+for (const f of listar(R)) { const t = fs.readFileSync(f, 'utf8'); if (/\bpiedra\(\s*(\d|Math\.)/.test(t)) no(`${path.basename(f)}: llama a piedra() con un número; usa piedra(p, tam) o ultimaPiedra(a, tam)`); }
 console.log(err ? `${err} fallos` : 'Catálogo correcto ✓');
 process.exit(err ? 1 : 0);

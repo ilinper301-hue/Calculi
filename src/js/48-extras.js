@@ -98,6 +98,8 @@ function piedra(p, tam = 64) {
   if (!dib) return piedraGen(p.c * 30 + p.i, tam, p.t === 5);
   return dib.replace(/<svg /, `<svg width="${tam}" height="${tam}" aria-hidden="true" `).replace(/(<svg[^>]*>)/, '$1<ellipse cx="50" cy="94" rx="28" ry="3.5" fill="currentColor" opacity=".12"/>');
 }
+/* Icono del botón de inicio: la última piedra ganada, o la silueta si aún no tiene ninguna. */
+const ultimaPiedra = (a, tam) => { const g = piedrasGanadas(a); return g.length ? piedra(g[g.length - 1], tam) : piedraSil(tam); };
 const piedraSil = tam => `<svg width="${tam}" height="${tam}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 14C74 12 90 30 88 54 86 76 68 90 46 88 24 86 10 70 12 46 14 26 30 15 50 14Z" fill="currentColor" opacity=".1" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="6 5"/><text x="50" y="63" text-anchor="middle" font-size="34" font-family="Fredoka,sans-serif" fill="currentColor" opacity=".45">?</text></svg>`;
 function nuevaPiedra(r) {
   const ns = r.nuevas || []; if (!ns.length) return '';
