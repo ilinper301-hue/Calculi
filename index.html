@@ -539,6 +539,48 @@ svg.toca{touch-action:manipulation}
 /* Aviso de versión nueva */
 .upd{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;max-width:460px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--tx);color:var(--bg);padding:10px 12px 10px 16px;border-radius:16px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .upd button{background:var(--pill);color:var(--onpill);border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+
+/* Inicio del alumno */
+.aventura{width:min(100%,740px);margin:0 auto;display:grid;gap:clamp(12px,2vh,20px);font-family:Fredoka,sans-serif}
+.bienvenida,.vitrina,.rutas button,.mision button{display:flex;align-items:center;gap:12px}
+.bienvenida{gap:clamp(6px,2vw,14px)}
+.bienvenida .saludo{flex:1;min-width:0}
+.bienvenida .compa{flex:0 0 clamp(68px,21vw,100px)}
+.bienvenida .compa svg{display:block;width:100%;height:auto}
+.bienvenida h1,.aventura h2,.bienvenida p{margin:0;line-height:1.13;overflow-wrap:anywhere}
+.bienvenida h1{font-size:clamp(1.7rem,6vw,2.2rem)}
+.bienvenida p,.vitrina small{display:block;color:var(--mu);font:500 .96rem/1.35 Inter,sans-serif;margin-top:5px}
+.mision{padding:clamp(16px,4vw,22px);border-radius:30px;background:radial-gradient(ellipse at 85% 115%,#ffc044 0 42%,transparent 42.3%),linear-gradient(115deg,#ffe693,#ffcf50);color:#202857;box-shadow:0 5px #dfa139}
+.objetivo{text-align:center}
+.objetivo strong{display:inline-block;font:700 .72rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#fff8df;padding:7px 11px;border-radius:20px}
+.objetivo h2{margin:8px 0;font-size:clamp(1.55rem,5vw,2.4rem)}
+.mision ol,.rutas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;padding:0;margin:16px 0;text-align:center;font-size:clamp(.85rem,3vw,1.1rem);font-weight:500}
+.mision li{border-top:7px solid #fff4c4;padding-top:6px}
+.mision li.activo{border-color:#243269}
+.mision button{background:#202c60;color:white;width:100%;border-radius:18px;padding:14px;justify-content:center;font-size:1.3rem;font-weight:600}
+.rutas{grid-template-columns:1fr 1fr;margin:5px 0 0;gap:14px}
+.rutas button,.vitrina{border-radius:22px;background:var(--card);border:1px solid var(--bd);box-shadow:0 3px var(--bd);font-weight:600;font-size:1.25rem;padding:14px}
+.rutas button{justify-content:center;flex-wrap:wrap}
+.rutas span{display:grid;place-items:center;background:#dbf6ed;color:#086652;width:54px;height:54px;border-radius:18px;transform:rotate(-6deg)}
+.rutas button+button span{background:#eee5ff;color:#6340be;transform:rotate(6deg)}
+.rutas button[aria-expanded=true]{outline:2px solid #9978ee}
+.vitrina{text-align:left;padding:10px 18px}
+.vitrina span{flex:1}
+.aventura .tzb{border:none;min-height:48px}
+#actividades h2{font-size:1.25rem;margin:10px 0 14px}
+@media(max-width:480px){.rutas button{flex-direction:column;gap:5px}.vitrina small{font-size:.86rem}}
+.pzv-c .curiosidad{background:var(--soft);border-radius:16px;padding:14px;color:var(--tx)}
+
+#sinGuardar{position:sticky;top:0;z-index:9999;background:#fff0d3;color:#702900;padding:12px;text-align:center;font-weight:600}
+#sinGuardar button,.directo,.plan button:not(.bt){padding:10px;text-decoration:underline;font-weight:600}
+.plan{padding:16px;border:1px solid var(--bd);background:var(--card);border-radius:18px;margin:12px 0;line-height:1.5}
+.plan label,.plan summary{display:block;cursor:pointer;padding:9px 0}
+.plan select{font:inherit;max-width:100%;padding:8px;border-radius:12px;color:var(--tx);background:var(--soft)}
+.plan small{color:var(--mu)}
+.plan input{width:20px;height:20px;vertical-align:middle}
+.plan summary{font-weight:600}
+button[hidden]{display:none}
+:focus-visible{outline:3px solid #3777ec;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -641,6 +683,10 @@ function limpiarAlu(a) {
       /* repaso espaciado: caja 0-5 y fecha del próximo repaso */ caja: Math.max(0, Math.min(5, v.caja | 0)), prox: /^\d{4}-\d\d-\d\d$/.test(v.prox || '') ? v.prox : '' };
   }
   return { id: /^[a-z0-9]{6,20}$/.test(a.id || '') ? a.id : nid(), n: ss(a.n, 20) || 'Alumno', curso: [1, 2, 3, 4, 5, 6].includes(a.curso) ? a.curso : 1, av: Math.max(0, Math.min(AVATARES.length - 1, a.av | 0)), mt: +a.mt > 0 ? +a.mt : 0, e, dias: (Array.isArray(a.dias) ? a.dias : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400),
+    historial: (Array.isArray(a.historial) ? a.historial : []).filter(x => x && /^[a-z0-9]{2,20}$/.test(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.d) && ['solo','ayuda','error'].includes(x.r)).slice(-500).map(x => ({ id: String(x.id), d: String(x.d), r: x.r, t: Math.max(0, Math.min(600, x.t|0)) })),
+    diagnostico: (Array.isArray(a.diagnostico) ? a.diagnostico : []).filter(x => x && /^[a-z0-9]{2,20}$/.test(x.id)).slice(-20).map(x=>({id:String(x.id),ok:!!x.ok})),
+    tarea: a.tarea && /^[a-z0-9]{2,20}$/.test(a.tarea.id) ? {id:String(a.tarea.id), hechas:Math.max(0,Math.min(5,a.tarea.hechas|0)), aciertos:Math.max(0,Math.min(5,a.tarea.aciertos|0))} : null,
+    mision: /^\d{4}-\d\d-\d\d$/.test(a.mision) ? a.mision : '',
     /* cálculo diario: mejor marca y aciertos por día */ diario: { mejor: Math.max(0, (a.diario || {}).mejor | 0), d: Object.fromEntries(Object.entries((a.diario || {}).d || {}).filter(([d]) => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-60).map(([d, n]) => [d, Math.max(0, n | 0)])) },
     /* aciertos por día (reto de clase) */ aci: limpiarDias(a.aci),
     /* errores típicos: {truco: {pista: veces}} */ err: limpiarErr(a.err),
@@ -654,14 +700,14 @@ const limpiarDel = o => Object.fromEntries(Object.entries(o && typeof o === 'obj
 function migrar(d) {
   if (!d || typeof d !== 'object') return estadoVacio();
   const base = estadoVacio();
-  const out = { v: VERSION_DATOS, alu: (Array.isArray(d.alu) ? d.alu : []).map(limpiarAlu).slice(0, 60), act: d.act || null, ajustes: Object.assign(base.ajustes, d.ajustes || {}), gmt: +d.gmt || 0, del: limpiarDel(d.del) };
+  const out = { guardado: Number(d.guardado) || 0, v: VERSION_DATOS, alu: (Array.isArray(d.alu) ? d.alu : []).map(limpiarAlu).slice(0, 60), act: d.act || null, ajustes: Object.assign(base.ajustes, d.ajustes || {}), gmt: +d.gmt || 0, del: limpiarDel(d.del) };
   if (!out.alu.some(a => a.id === out.act)) out.act = null;
   return out;
 }
 let EST = estadoVacio();
 function cargar() { try { EST = migrar(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { EST = estadoVacio(); } }
 let tPub = null;
-function guardar() { if (MODO_DOCENTE) return; const ac = EST.alu.find(a => a.id === EST.act), t = Date.now(); if (ac) ac.mt = t; EST.gmt = t; try { localStorage.setItem(KEY, JSON.stringify(EST)); } catch (e) {} if (typeof syncSoon === 'function') syncSoon(); clearTimeout(tPub); tPub = setTimeout(() => typeof publicarTabula === 'function' && publicarTabula(), 2000); }
+function guardar() { if (MODO_DOCENTE) return; const ac = EST.alu.find(a => a.id === EST.act), t = Date.now(); if (ac) ac.mt = t; EST.gmt = t; persistir(); if (typeof syncSoon === 'function') syncSoon(); clearTimeout(tPub); tPub = setTimeout(() => typeof publicarTabula === 'function' && publicarTabula(), 2000); }
 
 /** Modo Docente: todo abierto, no se guarda nada (como en Lectori y Barri). */
 let MODO_DOCENTE = false;
@@ -674,8 +720,12 @@ function progreso(a, id) { return a.e[id] || (a.e[id] = { tut: false, est: 0, h:
 function tiempoMedio(a, id) { const t = ((a.e[id] || {}).tm || []).filter(x => x > 0).slice(-10); return t.length ? Math.round(t.reduce((s, x) => s + x, 0) / t.length) / 10 : null; }
 
 /** Registra un resultado (1 acierto sin ayuda, 0 fallo o con ayuda) para el dominio y el repaso. */
-function registrar(id, ok, dseg) {
+function registrar(id, ok, dseg, resultado = ok ? 'solo' : 'error') {
   const a = alumno(); if (!a) return;
+  if (!MODO_DOCENTE) {
+    (a.historial ||= []).push({id, d:hoy(), r:resultado, t:dseg});
+    a.historial = a.historial.slice(-500);
+  }
   const p = progreso(a, id); p.h.push(ok ? 1 : 0); p.h = p.h.slice(-20); p.ult = hoy(); p.n++;
   p.tm = (p.tm || []).concat(Math.max(0, Math.min(600, dseg | 0))).slice(-20);
   if (ok) a.aci[hoy()] = (a.aci[hoy()] || 0) + 1;
@@ -697,6 +747,34 @@ function alumnosDeOtrasApps() {
   try { const B = JSON.parse(localStorage.getItem('barri.v1') || 'null'), pr = B && (B.profs || B.stu || {}); Object.values(pr && typeof pr === 'object' ? pr : {}).forEach(p => p && p.name && out.push({ n: ss(p.name, 20), de: 'Barri' })); } catch (e) {}
   const ya = new Set(EST.alu.map(a => a.n.toLowerCase())), vistos = new Set();
   return out.filter(x => { const k = x.n.toLowerCase(); if (ya.has(k) || vistos.has(k)) return false; vistos.add(k); return true; });
+}
+
+let reintentoLocal;
+function ultimoGuardado() {
+  return EST.guardado ? new Date(EST.guardado).toLocaleString('es-ES') : 'Sin fecha registrada';
+}
+function persistir() {
+  clearTimeout(reintentoLocal);
+  const aviso = document.getElementById('sinGuardar');
+  const fecha = Date.now();
+  try {
+    localStorage.setItem(KEY, JSON.stringify({...EST, guardado:fecha}));
+    EST.guardado = fecha;
+    aviso?.remove();
+    return true;
+  } catch {
+    if (!aviso) {
+      const nodo = document.createElement('aside');
+      nodo.id = 'sinGuardar';
+      nodo.setAttribute('role','alert');
+      nodo.innerHTML = `No se pudo guardar en este dispositivo. Último guardado · ${ultimoGuardado()}
+        <button onclick="persistir()">Reintentar</button>
+        <button onclick="abrirTutor('copia')">Copia del tutor</button>`;
+      document.body.prepend(nodo);
+    }
+    reintentoLocal = setTimeout(persistir, 15000);
+    return false;
+  }
 }
 
 /* ---- js/15-iconos.js ---- */
@@ -778,12 +856,10 @@ function mascota(tam = 120, estado = 'normal') {
   <ellipse class="sombra" cx="100" cy="186" rx="52" ry="7" fill="currentColor" opacity=".12"/>
   <g class="cuerpo">
     <path d="M183.4 106.0C183.4 107.7 183.3 109.3 183.0 111.0C182.8 112.6 182.4 114.3 181.9 115.9C181.5 117.5 180.9 119.1 180.3 120.6C179.7 122.2 178.9 123.7 178.2 125.2C177.4 126.7 176.6 128.2 175.7 129.6C174.8 131.0 173.9 132.5 173.0 133.8C172.0 135.2 171.0 136.6 170.0 137.9C169.0 139.3 168.0 140.6 167.0 141.9C166.0 143.2 164.9 144.5 163.8 145.7C162.7 147.0 161.6 148.3 160.5 149.5C159.4 150.8 158.2 152.0 157.0 153.2C155.8 154.4 154.5 155.5 153.2 156.7C151.9 157.8 150.6 158.9 149.2 159.9C147.7 161.0 146.3 162.0 144.8 162.9C143.2 163.8 141.7 164.7 140.0 165.5C138.4 166.2 136.7 166.9 135.0 167.6C133.3 168.2 131.5 168.7 129.8 169.1C128.0 169.6 126.1 169.9 124.3 170.2C122.5 170.4 120.6 170.6 118.8 170.7C117.0 170.8 115.1 170.8 113.3 170.7C111.5 170.6 109.7 170.5 107.9 170.3C106.1 170.1 104.3 169.9 102.6 169.6C100.9 169.4 99.1 169.1 97.4 168.7C95.7 168.4 94.1 168.1 92.4 167.8C90.8 167.4 89.1 167.1 87.5 166.7C85.9 166.4 84.3 166.0 82.6 165.7C81.0 165.4 79.4 165.0 77.8 164.7C76.1 164.3 74.5 164.0 72.8 163.6C71.2 163.3 69.5 162.9 67.9 162.5C66.2 162.1 64.5 161.6 62.8 161.2C61.2 160.7 59.5 160.2 57.8 159.6C56.2 159.0 54.5 158.4 52.9 157.7C51.3 157.0 49.7 156.2 48.2 155.3C46.6 154.5 45.1 153.6 43.7 152.6C42.3 151.6 40.9 150.6 39.6 149.4C38.3 148.3 37.1 147.1 36.0 145.9C34.8 144.6 33.8 143.3 32.8 142.0C31.9 140.6 31.0 139.2 30.2 137.8C29.4 136.4 28.6 135.0 28.0 133.5C27.3 132.0 26.7 130.5 26.2 129.0C25.6 127.5 25.1 126.0 24.7 124.5C24.2 123.0 23.9 121.5 23.5 119.9C23.1 118.4 22.8 116.9 22.4 115.3C22.1 113.8 21.8 112.3 21.6 110.7C21.3 109.1 21.1 107.6 20.8 106.0C20.6 104.4 20.4 102.8 20.3 101.2C20.2 99.6 20.1 98.0 20.1 96.4C20.0 94.7 20.0 93.1 20.1 91.5C20.3 89.8 20.4 88.2 20.7 86.5C21.0 84.9 21.3 83.2 21.8 81.6C22.3 80.0 22.9 78.4 23.6 76.8C24.3 75.3 25.1 73.7 26.0 72.3C26.9 70.8 27.9 69.4 29.0 68.0C30.2 66.6 31.4 65.3 32.7 64.1C34.0 62.9 35.5 61.7 36.9 60.6C38.4 59.6 40.0 58.6 41.6 57.6C43.2 56.7 44.8 55.9 46.5 55.1C48.2 54.3 49.9 53.5 51.6 52.9C53.3 52.2 55.0 51.6 56.7 51.0C58.4 50.4 60.2 49.9 61.9 49.4C63.6 48.9 65.3 48.4 67.0 47.9C68.6 47.5 70.3 47.0 72.0 46.6C73.7 46.1 75.3 45.7 77.0 45.3C78.7 44.9 80.3 44.5 82.0 44.1C83.7 43.7 85.3 43.3 87.0 43.0C88.7 42.7 90.4 42.3 92.2 42.1C93.9 41.8 95.6 41.5 97.4 41.4C99.1 41.2 100.9 41.0 102.6 41.0C104.4 40.9 106.2 40.9 108.0 41.0C109.7 41.1 111.5 41.2 113.3 41.5C115.0 41.7 116.8 42.0 118.5 42.4C120.2 42.8 121.9 43.3 123.6 43.9C125.2 44.4 126.8 45.0 128.4 45.7C130.0 46.4 131.5 47.2 133.0 48.0C134.5 48.8 136.0 49.6 137.4 50.5C138.8 51.4 140.2 52.3 141.5 53.3C142.9 54.2 144.2 55.2 145.5 56.1C146.8 57.1 148.0 58.1 149.3 59.1C150.6 60.1 151.8 61.1 153.1 62.1C154.3 63.1 155.6 64.1 156.8 65.1C158.1 66.2 159.3 67.2 160.6 68.3C161.8 69.3 163.1 70.4 164.3 71.5C165.6 72.7 166.8 73.8 168.1 75.0C169.3 76.2 170.5 77.4 171.6 78.7C172.8 79.9 173.9 81.3 174.9 82.6C176.0 84.0 177.0 85.4 177.9 86.9C178.7 88.3 179.6 89.8 180.3 91.4C180.9 92.9 181.6 94.5 182.0 96.1C182.5 97.7 182.9 99.4 183.1 101.0C183.3 102.7 183.4 104.3 183.4 106.0Z" fill="var(--m1)"/>
-    <path d="M60 62C76 48 104 44 128 50C108 52 84 60 70 76C64 82 54 72 60 62Z" fill="var(--m2)" opacity=".75"/>
-    <path d="M38 132C56 160 98 170 140 160C122 172 70 174 46 150Z" fill="var(--m3)" opacity=".35"/>
     <ellipse cx="56" cy="114" rx="11" ry="6.5" fill="#FF7E7E" opacity=".45"/><ellipse cx="146" cy="111" rx="11" ry="6.5" fill="#FF7E7E" opacity=".45"/>
     ${ojo(75, 92)}${ojo(127, 89)}${boca}
   </g>
-  <g class="punto"><circle cx="162" cy="40" r="19" fill="var(--mdot)"/><path d="M152 34C155 30 160 28 165 29" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <g class="punto"><circle cx="162" cy="40" r="19" fill="var(--mdot)"/></g>
 </svg>`;
 }
 const logoMini = (t = 40) => `<span class="lg" style="width:${t}px;height:${t}px">${mascota(Math.round(t * .95)).replace('class="mas ', 'class="mas quieta ')}</span>`;
@@ -1011,11 +1087,11 @@ function ritmo(a, e) {
 }
 /** Nivel de ítem (1 dibujo, 2 sin dibujo, 3 teclado) según semáforo y ritmo. */
 function nivelPara(a, e) {
-  const s = semaforo(a, e.id), lento = ritmo(a, e) === 'lento';
+  const s = semaforo(a, e.id), lento = !EST.ajustes.sinRitmo && ritmo(a, e) === 'lento';
   return s === 'v' ? (lento ? 2 : 3) : s === 'a' ? (lento ? 1 : 2) : 1;
 }
 /** ¿Respuesta lenta? dseg en décimas de segundo. */
-const esLento = (e, dseg) => dseg > 0 && dseg >= 2 * tObj(e) * 10;
+const esLento = (e, dseg) => !EST.ajustes.sinRitmo && dseg > 0 && dseg >= 2 * tObj(e) * 10;
 
 /** Normaliza un ítem: opciones si faltan, enteros, hueco presente. */
 function prepararItem(it, nivel) {
@@ -1093,7 +1169,7 @@ function atrasMovil() {
   if (scr === 'ej' && SES) { const s = salirSesion(); SES = null; (0, eval)(s.replace('SES=null;', '')); return true; }
   if (scr === 'wel' && WEL > 0) { WEL--; pintar(); return true; }
   if (scr === 'tz' && TZ.sub) { TZ.sub = ''; pintar(); return true; }
-  if (scr === 'res' && RES && (RES.tipo === 'repaso' || RES.tipo === 'diario' || RES.tipo === 'diag')) { go('inicio'); return true; }
+  if (scr === 'res' && RES && (['mision','tarea','refuerzo','repaso'].includes(RES.tipo) || RES.tipo === 'diario' || RES.tipo === 'diag')) { go('inicio'); return true; }
   if (scr === 'res' && RES && RES.tipo === 'tablas') { go('tablas'); return true; }
   if (scr === 'inicio' || scr === 'wel' || scr === 'tz' && !TZ.sub) { if (scr === 'tz') { go('inicio'); return true; } return false; }
   go(PADRE[scr] || 'inicio'); return true;
@@ -1182,23 +1258,21 @@ SC.inicio = () => {
     <input class="inp" id="nom" maxlength="20" placeholder="Nombre" autocomplete="off"><button class="bt w" onclick="const n=$('#nom').value.trim();if(n){crearAlumno(n,avLibre());pintar()}">Crear alumno</button>${importables()}</div>
     <button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button></div>`;
   const e = sugerida(a), p = a.e[e.id] || {}, hayRepaso = ESTR.lista.some(x => (a.e[x.id] || {}).n > 0);
-  const sigTxt = MODO_DOCENTE ? 'Todos los trucos abiertos, sin guardar' : !p.tut ? `Aprender: ${e.n}` : !p.n ? `Practicar: ${e.n}` : `Reto: ${e.n}`;
   const peque = !MODO_DOCENTE && cursoDe(a) <= 2; /* 1.º-2.º: menos texto y voz al tocar */
-  const saludo = MODO_DOCENTE ? '¡Modo Docente!' : `¡Hola, ${esc(a.n)}!`;
-  const frase = MODO_DOCENTE ? 'Proyecta y practica con la clase' : pick(['¿Practicamos un truco?', '¿Seguimos aprendiendo?', '¡Vamos a calcular!']);
-  return `${cabecera()}
-  <div class="greet"${peque ? ` onclick="VOZ.decir('${saludo.replace(/<[^>]*>|&[a-z]+;|'/g, '')}. ${frase.replace(/'/g, '')}')"` : ''}>${mascota(96)}<div><div class="hi">${saludo}</div><p>${frase}</p></div></div>${EST.ajustes.perfil === 'docente' ? retoHTML() : ''}
-  <div class="home-grid${peque ? ' peque' : ''}">
-  <button class="lc hero" onclick="${MODO_DOCENTE ? "VCURSO=cursoDe(alumno());go('mapa')" : 'continuar()'}"><span class="ico">${ico('play', 26)}</span><span class="tx2"><b>${MODO_DOCENTE ? 'Trucos' : 'Seguir'}</b><small>${esc(sigTxt)}</small></span></button>
-  ${!MODO_DOCENTE && !a.diag && !ESTR.delCurso(cursoDe(a)).some(x => (a.e[x.id] || {}).n) ? `<button class="lc" onclick="empezar('diag')"><span class="ico">${ico('target', 24)}</span><span class="tx2"><b>Prueba inicial</b><small>5 minutos para empezar por tu nivel</small></span></button>` : ''}
+  const actividades = `  ${!MODO_DOCENTE && !a.diag && !ESTR.delCurso(cursoDe(a)).some(x => (a.e[x.id] || {}).n) ? `<button class="lc" onclick="empezar('diag')"><span class="ico">${ico('target', 24)}</span><span class="tx2"><b>Prueba inicial</b><small>5 minutos para empezar por tu nivel</small></span></button>` : ''}
   <button class="lc" onclick="${hayRepaso ? "empezar('repaso')" : "toast('Primero practica algún truco')"}" ${hayRepaso ? '' : 'style="opacity:.6"'}><span class="ico">${ico('shuffle', 24)}</span><span class="tx2"><b>Repaso del día</b><small>${!hayRepaso ? 'Se abre cuando practiques un truco' : (() => { const t = tocaRepasar(a); return t.length ? `Hoy toca: ${esc(t.slice(0, 3).map(x => x.n).join(', '))}${t.length > 3 ? '…' : ''}` : 'Mezcla de los trucos que ya conoces'; })()}</small></span></button>
   ${cursoDe(a) >= 2 || MODO_DOCENTE ? `<button class="lc" onclick="go('tablas')"><span class="ico">${ico('chart', 24)}</span><span class="tx2"><b>Tablas de multiplicar</b><small>Tu mapa de las tablas: practica las que fallas</small></span></button>` : ''}
   ${MODO_DOCENTE ? `<button class="lc" onclick="abrirAula('proy')"><span class="ico">${ico('monitor', 24)}</span><span class="tx2"><b>Proyectar</b><small>Una operación en grande para toda la clase</small></span></button>
   <button class="lc" onclick="abrirAula('duelo')"><span class="ico">${ico('users', 24)}</span><span class="tx2"><b>Duelo por equipos</b><small>Azul contra naranja en la pizarra</small></span></button>`
-  : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}
+  : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}`;
+  if (!MODO_DOCENTE) return inicioInfantil(a,e,p,peque,actividades);
+  return `${cabecera()}
+  <div class="greet">${mascota(96)}<div><div class="hi">¡Modo Docente!</div><p>Proyecta y practica con la clase</p></div></div>${EST.ajustes.perfil === 'docente' ? retoHTML() : ''}
+  <div class="home-grid">
+  <button class="lc hero" onclick="VCURSO=cursoDe(alumno());go('mapa')"><span class="ico">${ico('play', 26)}</span><span class="tx2"><b>Trucos</b><small>Todos los trucos abiertos, sin guardar</small></span></button>
+  ${actividades}
   </div>
-  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
-  ${MODO_DOCENTE ? '' : `<button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button>`}`;
+  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>`;
 };
 
 /* ---------- ¿Quién juega? ---------- */
@@ -1257,6 +1331,48 @@ SC.logros = () => {
   ${L.map(([i, t, s, ok]) => `<div class="lc" style="${ok ? '' : 'opacity:.55'}"><span class="ico" style="${ok ? 'background:#FEF3C7;color:#B45309' : ''}">${ico(i, 24)}</span><span class="tx2"><b>${t}</b><small>${s}</small></span>${ok ? `<span style="color:var(--ok)">${ico('check', 24, 3)}</span>` : ''}</div>`).join('')}`;
 };
 
+/* ---- js/41-mision.js ---- */
+/* La misión sigue los tres pasos del truco sugerido. No se guarda un segundo progreso. */
+function inicioInfantil(a, e, p, peque, actividades) {
+  const plan = planHoy(a);
+  const paso = !p.tut ? 0 : !p.n ? 1 : 2;
+  const etapas = ['Aprender', 'Practicar', 'Reto'];
+  const guia = plan.length ? 'Cinco preguntas y después tu truco.' : ['Te enseño un truco nuevo.', '¡Ya lo has visto! Vamos paso a paso.', '¡Ya has practicado! ¿Probamos el reto?'][paso];
+  const lectura = esc(JSON.stringify(`Hola, ${a.n}. ${guia} ${etapas[paso]}: ${e.n}`));
+  const curso = cursoDe(a), lista = piedrasCurso(curso), ganadas = lista.filter(x => x.ok(a));
+  const joya = ganadas[ganadas.length - 1];
+  const voz = t => peque ? `VOZ.decir('${t}');` : '';
+  return `${cabecera()}
+  <main class="aventura">
+    <div class="bienvenida">
+      <div class="compa" aria-hidden="true">${mascota(96)}</div>
+      <div class="saludo"><h1>¡Hola, ${esc(a.n)}!</h1><p>${guia}</p></div>
+    ${VOZ.ok && EST.ajustes.voz ? `<button class="rnd" aria-label="Escuchar la misión" onclick="VOZ.decir(${lectura})">${ico('vol',22)}</button>` : ''}</div>
+    ${EST.ajustes.perfil === 'docente' ? retoHTML() : ''}
+    ${actividadAsignada(a)}
+    <section class="mision">
+      <div class="objetivo"><strong>Tu misión de hoy</strong><h2>${esc(e.n)}</h2></div>
+      <ol aria-label="Pasos del truco">${etapas.map((t,i)=>`<li ${i===paso?'aria-current="step"':''} class="${i<=paso?'activo':''}">${i<paso?'✓ ':''}${t}</li>`).join('')}</ol>
+      <button onclick="lanzarMision()">${ico('play',22)}${plan.length ? 'Repasar y seguir' : paso ? 'Continuar' : 'Empezar'}</button>
+    </section>
+    ${plan.length ? '<button class="directo" onclick="continuar()">Ir directamente al truco</button>' : ''}
+    <div class="rutas">
+      <button onclick="${voz('Trucos')}VCURSO=cursoDe(alumno());go('mapa')"><span>${ico('map',32)}</span>Trucos</button>
+      <button aria-expanded="false" aria-controls="actividades" onclick="${voz('Juegos y actividades')}const z=document.getElementById('actividades');z.hidden=!z.hidden;this.setAttribute('aria-expanded',!z.hidden);if(!z.hidden)z.scrollIntoView({block:'nearest'})"><span>${ico('game',32)}</span>Juegos</button>
+    </div>
+    <section id="actividades" hidden><h2>Juegos y actividades</h2>
+      <div class="home-grid${peque?' peque':''}">
+      <button class="lc" onclick="EID=sugerida(alumno()).id;empezarJuego()"><span class="ico">${ico('game',24)}</span><span class="tx2"><b>${e.juego && e.juego.tipo === 'parejas' ? 'Parejas' : 'Cálculo rápido'}</b><small>${esc(e.n)}</small></span></button>
+      ${actividades}
+      <button class="lc" onclick="go('logros')"><span class="ico">${ico('medal',24)}</span><span class="tx2"><b>Logros</b></span></button>
+      </div>
+    </section>
+    <button class="vitrina" onclick="${voz('Mi colección')}PCUR=cursoDe(alumno());go('piedras')">${joya ? piedra(joya,60) : piedraSil(60)}<span>Mi colección<small>${ganadas.length} de ${lista.length} piedras · ${curso}.º</small></span>${ico('chev',24)}</button>
+    ${!peque && tocaRepasar(a).length ? '<button class="hc" onclick="empezar(\'repaso\')">Repaso pendiente · Practicar ahora</button>' : ''}
+    <button class="tzb" onclick="abrirTutor()">${ico('lock',18)}Zona del tutor</button>
+  </main>`;
+}
+
 /* ---- js/45-ejercicio.js ---- */
 /* ===== Tutorial, ejercicios, juego y resultado ===== */
 
@@ -1276,17 +1392,19 @@ SC.tut = () => {
 function finTutorial() { const a = alumno(), antes = clavesPiedras(a); progreso(a, EID).tut = true; PIEDRAS_PEND = nuevasPiedras(a, antes); a.mt = Date.now(); guardar(); empezar('guiada'); }
 
 /* ---------- Sesiones ---------- */
-function empezar(tipo) {
+function empezar(tipo, serieItems) {
   const a = alumno(), e = est();
   SES = { tipo, id: EID, malas: [], i: 0, ok: 0, paso: 0, fallos: 0, ayuda: false, bloq: false, resp: '', hechos: [], t0: Date.now(), msg: '', porTruco: {} };
-  if (tipo === 'guiada') { SES.items = guiadas(e, 4); SES.n = 4; }
+  SES.refuerzo = []; SES.ejemplos = {}; SES.apoyos = 0;
+  if (serieItems) { SES.items = serieItems; SES.n = serieItems.length; }
+  else if (tipo === 'guiada') { SES.items = guiadas(e, 4); SES.n = 4; }
   else if (tipo === 'repaso') { SES.items = itemsRepaso(a, 10); SES.n = SES.items.length; if (!SES.n) return go('inicio'); }
   else if (tipo === 'diario') { SES.n = 999; SES.lim = 120; SES.items = [itemDiario(a)]; }
   else if (tipo === 'tablas') { SES.n = 15; SES.items = [itemTabla(a)]; }
   else if (tipo === 'problemas') { SES.n = 6; SES.items = [itemProblema(e)]; }
-  else if (tipo === 'diag') { SES.lista = ESTR.delCurso(cursoDe(a)); SES.k = 0; SES.cuenta = []; SES.res = []; SES.n = 999; SES.items = [itemDiag()]; }
+  else if (tipo === 'diag') { SES.lista = ordenDiagnostico(a); SES.k = 0; SES.cuenta = []; SES.res = []; SES.n = 999; SES.items = [itemDiag()]; }
   else { SES.nivel = tipo === 'rapido' ? 2 : nivelPara(a, e); SES.racha = 0; SES.lentas = 0; SES.n = 10; SES.items = [nuevoItem()]; }
-  SES.msg = { guiada: 'Vamos paso a paso.', reto: '¡Tú puedes!', repaso: 'Mezclamos trucos. ¿Te acuerdas?', rapido: '¡A por todas!', diario: '¡Dos minutos! Responde todas las que puedas.', tablas: 'Practicamos las que más te cuestan.', problemas: 'Lee bien: ¿qué truco te ayuda?', diag: 'Vamos a ver qué trucos ya sabes. Sin prisa.' }[tipo];
+  SES.msg = { mision:'Vamos a recordar tus trucos.', tarea:'Tu tarea de hoy.', refuerzo:'Vamos a intentarlo de nuevo.', guiada: e?.truco || 'Vamos paso a paso.', reto: '¡Tú puedes!', repaso: 'Mezclamos trucos. ¿Te acuerdas?', rapido: '¡A por todas!', diario: '¡Dos minutos! Responde todas las que puedas.', tablas: 'Practicamos las que más te cuestan.', problemas: 'Lee bien: ¿qué truco te ayuda?', diag: 'Vamos a ver qué trucos ya sabes. Sin prisa.' }[tipo];
   go('ej'); if (tipo === 'diario') relojDiario();
 }
 /** Nuevo ítem del reto, distinto de los 3 anteriores si es posible. */
@@ -1304,10 +1422,11 @@ function actual() {
   return it._final || (it._final = prepararItem(it.final, 1));
 }
 const huecoHTML = (q, val) => esc(q).split('?').join(`<span class="hueco">${val === '' || val === undefined ? '&nbsp;' : esc(val)}</span>`);
-const salirSesion = () => !SES ? "go('inicio')" : SES.tipo === 'tablas' ? "SES=null;go('tablas')" : ['repaso', 'diario', 'diag'].includes(SES.tipo) ? "SES=null;go('inicio')" : "SES=null;go('estr')";
+const salirSesion = () => !SES ? "go('inicio')" : SES.tipo === 'tablas' ? "SES=null;go('tablas')" : ['repaso', 'diario', 'diag', 'refuerzo', 'mision', 'tarea'].includes(SES.tipo) ? "SES=null;go('inicio')" : "SES=null;go('estr')";
 
 SC.ej = () => {
   if (!SES.tq) SES.tq = Date.now();
+  if (SES.tipo === 'problemas' && !SES.leido) return leerProblema(actual());
   const c = actual(), it = SES.items[SES.i], nivel = it.nivel || 1, guiada = SES.tipo === 'guiada';
   const verVis = c.vis && (c.visSiempre || guiada || nivel === 1 || SES.ayuda || SES.fallos > 0);
   const teclado = !c.ops;
@@ -1327,7 +1446,7 @@ SC.ej = () => {
   return `<div class="top"><button class="rnd" onclick="${salirSesion()}" aria-label="Salir">${ico('x', 20, 2.4)}</button>
   <div class="pg"><i id="pgi" style="width:${prog}%"></i></div>${SES.tipo === 'diario' ? `<span class="pill" style="background:var(--card);color:var(--tx)" id="reloj">${tiempoDiario()}</span>` : ''}<span class="pill">${ico(SES.tipo === 'diario' ? 'check' : 'star', 18)}${SES.ok}</span></div>${chips}
   <div class="ej-lado"><div class="ej-cuerpo">${pregunta}</div>
-  <div class="ej-cuerpo"><div class="say">${mascota(58, SES.fb === 'ok' ? 'feliz' : SES.fb === 'no' ? 'piensa' : 'normal')}<div class="bub ${SES.fb || ''}" id="fb">${esc(SES.msg)}</div></div>${respuesta}${ayuda}</div></div>`;
+  <div class="ej-cuerpo"><div class="say">${mascota(58, SES.fb === 'ok' ? 'feliz' : SES.fb === 'no' ? 'piensa' : 'normal')}<div class="bub ${SES.fb || ''}" id="fb" role="status">${esc(SES.msg)}</div></div>${respuesta}${ayuda}</div></div>`;
 };
 function tecladoHTML(coma) {
   const dig = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="tecla('${n}')">${n}</button>`).join('');
@@ -1335,7 +1454,7 @@ function tecladoHTML(coma) {
   return `<div class="kp">${dig}<button onclick="tecla('b')" aria-label="Borrar">${ico('backspace', 24)}</button><button onclick="tecla('0')">0</button><button class="ok" onclick="tecla('ok')">OK</button></div>`;
 }
 function tecla(t) {
-  if (!SES || SES.bloq) return;
+  if (!SES || SES.bloq || (SES.tipo === 'problemas' && !SES.leido)) return;
   if (t === 'b') SES.resp = SES.resp.slice(0, -1);
   else if (t === 'ok') { if (SES.resp !== '' && SES.resp !== ',') responder(num(SES.resp)); return; }
   else if (t === ',') { if (!SES.resp.includes(',')) SES.resp = (SES.resp || '0') + ','; }
@@ -1353,7 +1472,7 @@ function limpiarPaso() { SES.bloq = false; SES.resp = ''; SES.fallos = 0; SES.fb
 /** Ejecuta fn más tarde solo si sigue abierta la misma sesión (evita que un temporizador pendiente cambie otra sesión). */
 function despues(ms, fn) { const s = SES; setTimeout(() => { if (SES === s && scr === 'ej') fn(); }, ms); }
 function responder(v, btn) {
-  if (!SES || SES.bloq) return;
+  if (!SES || SES.bloq || (SES.tipo === 'problemas' && !SES.leido)) return;
   const c = actual(), it = SES.items[SES.i], bien = c.truco ? String(v) === String(c.r) : igual(v, c.r), hueco = document.querySelector('.op .hueco');
   if (bien) {
     SES.bloq = true; SON.bien(); if (btn) btn.classList.add('ok');
@@ -1368,12 +1487,14 @@ function responder(v, btn) {
     }
     const limpio = SES.fallos === 0 && !SES.ayuda;
     if (SES.tipo === 'diag') { SES.ultBien = true; SES.ok++; despues(450, siguiente); return; }
-    const tej = tiempoEj(); registrar(it.id, limpio, tej); if (SES.fallos === 0) SES.ok++; if (!limpio) anotarMala(c);
+    const tej = limpio && !c.truco ? tiempoEj() : 0;
+    if (limpio) SES.ok++; else SES.apoyos++;
+    guardarRespuesta(it, limpio ? 'solo' : 'ayuda', tej); if (!limpio) anotarMala(c);
     registrarTabla(alumno(), c.q, limpio); (SES.porTruco[it.id] = SES.porTruco[it.id] || []).push(limpio ? 1 : 0);
     if (SES.tipo === 'reto') {
-      if (!limpio) SES.racha = 0;
+      if (!limpio) { SES.racha = 0; SES.lentas = 0; }
       else if (!esLento(est(), tej)) { SES.lentas = 0; if (++SES.racha >= 2 && SES.nivel < 3) { SES.nivel++; SES.racha = 0; } }
-      else if (++SES.lentas >= 2 && SES.nivel > 1) { SES.nivel--; SES.lentas = 0; SES.racha = 0; } // dos aciertos lentos seguidos: baja un nivel
+      else { SES.racha = 0; if (++SES.lentas >= 2 && SES.nivel > 1) { SES.nivel--; SES.lentas = 0; } } // dos aciertos lentos seguidos: baja un nivel
     }
     despues(SES.tipo === 'diario' ? 450 : 850, siguiente);
   } else {
@@ -1384,8 +1505,8 @@ function responder(v, btn) {
     if (hueco) { hueco.classList.add('no'); setTimeout(() => hueco.classList.remove('no'), 400); }
     SES.resp = ''; if (hueco && !c.ops) hueco.innerHTML = '&nbsp;';
     if (SES.fallos >= 2 || c.truco || SES.tipo === 'diario') {
-      SES.bloq = true; if (!c.truco && SES.tipo !== 'guiada') anotarMala(c);
-      if (SES.tipo !== 'guiada') { registrar(it.id, false, tiempoEj()); registrarTabla(alumno(), c.q, false); (SES.porTruco[it.id] = SES.porTruco[it.id] || []).push(0); if (SES.tipo === 'reto') { SES.racha = 0; SES.lentas = 0; SES.nivel = Math.max(1, SES.nivel - 1); } }
+      SES.bloq = true; if (SES.tipo !== 'guiada') anotarMala(c);
+      if (SES.tipo !== 'guiada') { guardarRespuesta(it, 'error', 0); registrarTabla(alumno(), c.q, false); (SES.porTruco[it.id] = SES.porTruco[it.id] || []).push(0); if (SES.tipo === 'reto') { SES.racha = 0; SES.lentas = 0; SES.nivel = Math.max(1, SES.nivel - 1); } }
       if (hueco) { hueco.textContent = fmt(c.r); hueco.classList.remove('no'); hueco.classList.add('ok'); }
       feedback(c.truco ? `Era: «${c.r}»` : `Era ${fmt(c.r)}. ¡La próxima sale!`, 'no');
       despues(SES.tipo === 'diario' ? 1100 : 2000, () => {
@@ -1399,16 +1520,36 @@ function responder(v, btn) {
   }
 }
 /** Guarda las operaciones falladas (o con ayuda) para enseñarlas en el resultado. */
-function anotarMala(c) { const t = String(c.q).replace('?', fmt(c.r)); if (SES.malas && !SES.malas.includes(t)) SES.malas.push(t); }
+function anotarMala(c) {
+  const id = SES.items[SES.i].id;
+  if (ESTR.get(id) && !SES.refuerzo.includes(id)) {
+    SES.refuerzo.push(id);
+    SES.ejemplos[id] = c.q;
+  }
+  const t = c.truco ? c.r : String(c.q).replace('?', fmt(c.r)); if (SES.malas && !SES.malas.includes(t)) SES.malas.push(t); }
 /** Ir a un truco: tutorial si es nuevo, práctica guiada si aún no ha practicado, o su pantalla. */
 function irTruco(id) { const a = alumno(); EID = id; const p = a.e[id] || {}; if (!p.tut) { TUT = 0; go('tut'); } else if (!p.n) empezar('guiada'); else go('estr'); }
 /** Tiempo desde que se ve el ejercicio hasta que se responde, en décimas de segundo (máx. 60 s). */
 const tiempoEj = () => SES.tq ? Math.min(600, Math.round((Date.now() - SES.tq) / 100)) : 0;
+function guardarRespuesta(it, resultado, tiempo) {
+  if (SES.tipo === 'tarea') {
+    const t = alumno().tarea;
+    if (t?.id === it.id && t.hechas < 5) { t.hechas++; if (resultado === 'solo') t.aciertos++; }
+  }
+  registrar(it.id, resultado === 'solo', tiempo, resultado);
+}
+document.addEventListener('visibilitychange', () => {
+  if (scr !== 'ej' || !SES?.tq) return;
+  if (document.hidden) SES.pausa = Date.now();
+  else if (SES.pausa) { SES.tq += Date.now() - SES.pausa; SES.pausa = 0; }
+});
 function siguiente() {
-  SES.tq = 0; SES.i++; SES.paso = 0; SES.ayuda = false; SES.hechos = []; SES.errLog = false; limpiarPaso();
+  SES.pausa = 0;
+  SES.leido = false; SES.tq = 0; SES.i++; SES.paso = 0; SES.ayuda = false; SES.hechos = []; SES.errLog = false; limpiarPaso();
   if (SES.tipo === 'diag') { const nx = avanzarDiag(SES.ultBien); if (!nx) return terminarDiag(alumno()); SES.items.push(nx); SES.msg = pick(['Otra.', '¿Y esta?', 'Sigue así.']); return pintar(); }
   if (SES.i >= SES.n) return terminar();
-  SES.msg = pick(['¿Y esta?', 'Otra más.', 'Piensa en el truco.', '¡Sigue así!']);
+  SES.msg = SES.tipo === 'reto' && SES.racha === 1 ? '¡Lo has resuelto sin ayuda!' :
+    SES.tipo === 'guiada' ? (ESTR.get(SES.items[SES.i].id) || est()).truco : pick(['¿Y esta?', 'Otra más.', 'Piensa en el truco.', '¡Sigue así!']);
   if (SES.tipo === 'reto' || SES.tipo === 'rapido') SES.items.push(nuevoItem());
   if (SES.tipo === 'tablas') SES.items.push(itemTabla(alumno(), SES.items[SES.items.length - 1]));
   if (SES.tipo === 'problemas') SES.items.push(itemProblema(est(), SES.items[SES.items.length - 1]));
@@ -1417,14 +1558,16 @@ function siguiente() {
 }
 function terminar() {
   const a = alumno(), antes = clavesPiedras(a);
+  if (SES.comprobar) return serie('refuerzo', SES.comprobar);
   if (SES.tipo === 'diario') return terminarDiario(a, antes);
   const estrellas = SES.tipo === 'guiada' ? 3 : estrellasDe(SES.ok, SES.n);
   let mejora = false;
   if (SES.tipo === 'reto') { const p = progreso(a, SES.id); if (estrellas > p.est) { p.est = estrellas; mejora = true; } a.mt = Date.now(); guardar(); }
   if (SES.tipo === 'reto') { agendar(a, SES.id, estrellas >= 2); guardar(); }
-  if (SES.tipo === 'repaso' || SES.tipo === 'problemas') { for (const [id, h] of Object.entries(SES.porTruco)) if (ESTR.get(id)) agendar(a, id, h.reduce((x, y) => x + y, 0) / h.length >= .75); guardar(); }
+  if (SES.tipo === 'mision' && !MODO_DOCENTE) a.mision = hoy();
+  if (['mision','tarea','refuerzo','repaso','problemas'].includes(SES.tipo)) { for (const [id, h] of Object.entries(SES.porTruco)) if (ESTR.get(id)) agendar(a, id, h.reduce((x, y) => x + y, 0) / h.length >= .75); guardar(); }
   if (SES.tipo === 'guiada') { const p = progreso(a, SES.id); if (!p.n) p.n = 1; guardar(); }
-  RES = { estrellas, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: PIEDRAS_PEND.splice(0).concat(nuevasPiedras(a, antes)) };
+  RES = { estrellas, apoyos:SES.apoyos, refuerzo:SES.refuerzo, ejemplos:SES.ejemplos, ok: SES.ok, n: SES.n, tipo: SES.tipo, mejora, malas: (SES.malas || []).slice(0, 4), id: SES.id, nuevas: PIEDRAS_PEND.splice(0).concat(nuevasPiedras(a, antes)) };
   SON.fin(); go('res');
 }
 
@@ -1457,16 +1600,178 @@ SC.res = () => {
   const titulo = r.estrellas === 3 ? '¡Fantástico!' : r.estrellas === 2 ? '¡Muy bien!' : r.estrellas === 1 ? '¡Buen trabajo!' : '¡Sigue practicando!';
   if (r.tipo === 'diario') return resDiario(r);
   if (r.tipo === 'diag') return resDiag(r);
-  const det = r.tipo === 'juego' ? `Parejas encontradas con ${r.err} ${r.err === 1 ? 'fallo' : 'fallos'}.` : r.tipo === 'guiada' ? 'Has practicado el truco paso a paso.' : `${r.ok} de ${r.n} a la primera.${r.mejora ? ' ¡Nuevo récord de estrellas!' : ''}`;
+  const det = r.tipo === 'juego' ? `Parejas encontradas con ${r.err} ${r.err === 1 ? 'fallo' : 'fallos'}.` : r.tipo === 'guiada' ? 'Has practicado el truco paso a paso.' : `${r.ok} sin ayuda · ${r.apoyos} con ayuda · ${r.n-r.ok-r.apoyos} para practicar.${r.mejora ? ' ¡Nuevo récord de estrellas!' : ''}`;
   setTimeout(() => { if (scr === 'res') decir(titulo); }, 300);
-  const otra = r.tipo === 'juego' ? 'empezarJuego()' : `empezar('${r.tipo}')`, volver = r.tipo === 'repaso' ? "go('inicio')" : r.tipo === 'tablas' ? "go('tablas')" : "go('estr')";
+  const especial = ['mision','tarea','refuerzo'].includes(r.tipo);
+  const otra = especial ? "go('inicio')" : r.tipo === 'juego' ? 'empezarJuego()' : `empezar('${r.tipo}')`, volver = especial || r.tipo === 'repaso' ? "go('inicio')" : r.tipo === 'tablas' ? "go('tablas')" : "go('estr')";
   let sig = r.tipo === 'guiada' ? `<button class="bt w" onclick="empezar('reto')">${ico('star', 20)}Hacer el reto</button>` : '';
   if (r.tipo === 'reto' && r.estrellas >= 2) { const e0 = ESTR.get(r.id), L = e0 ? ESTR.delCurso(e0.curso) : [], nx = L[L.indexOf(e0) + 1]; if (nx && abierta(alumno(), nx)) sig = `<button class="bt w" onclick="irTruco('${nx.id}')">${ico('play', 20)}Siguiente truco: ${esc(nx.n)}</button>`; }
+  if (r.tipo === 'mision') sig = '<button class="bt" onclick="continuar()">Seguir con mi truco</button>';
+  if (r.refuerzo?.length) sig += '<button class="bt sec" onclick="practicarErrores()">Practicar lo que me ha costado</button>';
   const malas = r.malas && r.malas.length && r.tipo !== 'juego' && r.tipo !== 'guiada' ? `<div class="malas"><b>Para repasar</b>${r.malas.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : '';
+  const consejo = r.apoyos && !r.mejora ? '¡Has encontrado la respuesta con una pista!' : r.mejora ? '¡Has superado tu mejor marca en este truco!' :
+    r.malas?.length >= 3 ? '¿Hacemos una pausa? Puedes volver cuando quieras.' : '';
   return `<div class="res pop">${mascota(140, r.estrellas >= 2 ? 'feliz' : 'normal')}<div class="estr">${estrellasHTML(r.estrellas, 3, 50)}</div>
-  <h2>${titulo}</h2><p class="mut" style="margin:0;font-size:1.1rem">${det}</p>${nuevaPiedra(r)}${malas}</div>
-  <div style="display:flex;flex-direction:column;gap:10px">${sig}<div class="acts"><button class="bt sec" onclick="${otra}">${ico('refresh', 20)}Otra vez</button><button class="bt${sig ? ' sec' : ''}" onclick="${volver}">Seguir${ico('chev', 20, 2.4)}</button></div></div>`;
+  <h2>${titulo}</h2>${consejo ? `<p>${consejo}</p>` : ''}<p class="mut" style="margin:0;font-size:1.1rem">${det}</p>${nuevaPiedra(r)}${malas}</div>
+  <div style="display:flex;flex-direction:column;gap:10px">${sig}<div class="acts"><button ${especial ? 'hidden' : ''} class="bt sec" onclick="${otra}">${ico('refresh', 20)}Otra vez</button><button class="bt${sig ? ' sec' : ''}" onclick="${volver}">Seguir${ico('chev', 20, 2.4)}</button></div></div>`;
 };
+
+/* ---- js/46-naturaleza.js ---- */
+// Nombre, lugar de ejemplo, curiosidad y color del ejemplar.
+const NATURALEZA = {
+  'Arenisca': { lugar: 'Playas antiguas', dato: 'Sus granitos eran arena suelta.', color: '#c9b394' },
+  'Granito': { lugar: 'Sierras de Madrid', dato: 'Sus motas son minerales distintos.', color: '#989ca8' },
+  'Pizarra': { lugar: 'Galicia', dato: 'Se separa en láminas para tejados.', color: '#525e78' },
+  'Canto rodado': { lugar: 'Ríos y playas', dato: 'El roce con otras piedras suaviza sus bordes.', color: '#98abc2' },
+  'Cuarzo': { lugar: 'Vetas de roca', dato: 'Sus cristales suelen tener seis caras laterales.', color: '#dddbf1' },
+  'Calcita': { lugar: 'Cuevas calizas', dato: 'A través de un cristal transparente puedes ver las letras dobles.', color: '#f3cc83' },
+  'Feldespato': { lugar: 'Granitos', dato: 'Se usa para fabricar cerámica.', color: '#f5ae8d' },
+  'Sal gema': { lugar: 'Antiguos mares secos', dato: 'Sus cristales tienen forma de cubo.', color: '#f6ebe0' },
+  'Ágata': { lugar: 'Huecos de rocas volcánicas', dato: 'Crece en capas de colores.', color: '#a46ac9' },
+  'Jaspe': { lugar: 'India', dato: 'Sus colores pueden venir del hierro.', color: '#b64d37' },
+  'Jade': { lugar: 'Guatemala', dato: 'Resiste muy bien los golpes.', color: '#55bb88' },
+  'Malaquita': { lugar: 'Minas de cobre', dato: 'El cobre le da su color verde.', color: '#269568' },
+  'Pirita': { lugar: 'La Rioja', dato: 'Forma cubos que parecen de oro.', color: '#dcb039' },
+  'Cobre nativo': { lugar: 'Lago Superior', dato: 'Conduce muy bien la electricidad.', color: '#cd7144' },
+  'Hematites': { lugar: 'Brasil', dato: 'Puede dejar una raya roja aunque parezca gris.', color: '#66758b' },
+  'Concha fósil': { lugar: 'Antiguos fondos marinos', dato: 'Hay conchas marinas en montañas que antes estaban bajo el agua.', color: '#f0c08e' },
+  'Amonites': { lugar: 'Rocas marinas', dato: 'Su concha tenía cámaras como pequeñas habitaciones.', color: '#e0aa63' },
+  'Diente de tiburón': { lugar: 'Sedimentos costeros', dato: 'Los tiburones cambian de dientes toda su vida.', color: '#ebcfa0' },
+  'Cangrejo fósil': { lugar: 'Antiguas costas', dato: 'A veces solo queda el caparazón que mudó al crecer.', color: '#da9164' },
+  'Rubí': { lugar: 'Myanmar', dato: 'El cromo le da el color rojo.', color: '#d53653' },
+  'Esmeralda': { lugar: 'Colombia', dato: 'Pertenece a la misma familia que la aguamarina.', color: '#009e79' },
+  'Caliza': { lugar: 'Antiguos fondos marinos', dato: 'Puede estar hecha de pequeñas conchas.', color: '#ddcfad' },
+  'Basalto': { lugar: 'Canarias', dato: 'Al enfriarse puede formar columnas de seis lados.', color: '#52586b' },
+  'Piedra pómez': { lugar: 'Volcanes', dato: 'Sus burbujas hacen que algunas floten.', color: '#c7bcb4' },
+  'Conglomerado': { lugar: 'Antiguos ríos', dato: 'Parece un puñado de guijarros unidos.', color: '#a88568' },
+  'Cuarzo ahumado': { lugar: 'Alpes', dato: 'Su tono oscuro se debe a la radiación natural de las rocas.', color: '#90776d' },
+  'Amatista': { lugar: 'Uruguay', dato: 'Es cuarzo violeta y puede crecer dentro de geodas.', color: '#9960de' },
+  'Fluorita': { lugar: 'Asturias', dato: 'Algunas brillan bajo luz ultravioleta.', color: '#56d2be' },
+  'Mica': { lugar: 'Granitos', dato: 'Se separa en hojas finísimas y flexibles.', color: '#bd956a' },
+  'Turquesa': { lugar: 'Irán', dato: 'Ha dado nombre a un color.', color: '#29c7c7' },
+  'Lapislázuli': { lugar: 'Afganistán', dato: 'Se usaba para crear pintura azul ultramar.', color: '#3457b7' },
+  'Cornalina': { lugar: 'India', dato: 'El hierro le da su tono naranja.', color: '#df662d' },
+  'Aventurina': { lugar: 'India', dato: 'Sus destellos vienen de pequeñas láminas de otros minerales.', color: '#54bc82' },
+  'Galena': { lugar: 'Linares', dato: 'Es una fuente de plomo y forma cubos.', color: '#808c9c' },
+  'Magnetita': { lugar: 'Suecia', dato: 'Algunas muestras son imanes naturales.', color: '#495061' },
+  'Calcopirita': { lugar: 'Río Tinto', dato: 'Su brillo dorado esconde cobre.', color: '#d4a044' },
+  'Erizo de mar fósil': { lugar: 'Calizas marinas', dato: 'Su caparazón suele tener un dibujo de cinco pétalos.', color: '#c69665' },
+  'Coral fósil': { lugar: 'Antiguos arrecifes', dato: 'Muchos corales están formados por colonias de animales diminutos.', color: '#e58c63' },
+  'Hoja fósil': { lugar: 'Antiguos lagos', dato: 'El barro fino puede conservar sus nervios.', color: '#97a763' },
+  'Zafiro': { lugar: 'Sri Lanka', dato: 'Es el mismo mineral que el rubí.', color: '#2364d5' },
+  'Topacio': { lugar: 'Brasil', dato: 'También hay topacios transparentes.', color: '#f7ad36' },
+  'Mármol': { lugar: 'Carrara', dato: 'Nace cuando la caliza cambia con el calor y la presión.', color: '#e4e6ed' },
+  'Cuarcita': { lugar: 'Montañas', dato: 'Sus granitos de cuarzo quedan unidos con mucha fuerza.', color: '#eacdc4' },
+  'Toba volcánica': { lugar: 'Canarias', dato: 'Está hecha de ceniza volcánica compactada.', color: '#c6ab8e' },
+  'Gneis': { lugar: 'Pirineos', dato: 'Sus bandas claras y oscuras son grupos de minerales.', color: '#9593a0' },
+  'Citrino': { lugar: 'Brasil', dato: 'Su nombre recuerda al color de un limón.', color: '#ffc23d' },
+  'Selenita': { lugar: 'México', dato: 'Es una variedad de yeso que puede formar cristales gigantes.', color: '#dceaff' },
+  'Baritina': { lugar: 'Marruecos', dato: 'Pesa mucho para su tamaño.', color: '#f2c8a9' },
+  'Aragonito': { lugar: 'Guadalajara', dato: 'Sus cristales pueden parecer torres de seis lados.', color: '#f4a557' },
+  'Sodalita': { lugar: 'Canadá', dato: 'Su nombre recuerda que contiene sodio.', color: '#435eb2' },
+  'Amazonita': { lugar: 'Brasil', dato: 'Es un feldespato verde azulado.', color: '#50c6b6' },
+  'Rodonita': { lugar: 'Australia', dato: 'Suele tener líneas negras sobre un fondo rosa.', color: '#ef8291' },
+  'Crisoprasa': { lugar: 'Australia', dato: 'El níquel le da su color verde manzana.', color: '#65d68e' },
+  'Bornita': { lugar: 'Chile', dato: 'Su superficie puede parecer una pluma de pavo real.', color: '#8865c4' },
+  'Cinabrio': { lugar: 'Almadén', dato: 'Contiene mercurio y debe quedarse en una vitrina.', color: '#e44137' },
+  'Estibina': { lugar: 'China', dato: 'Forma largas agujas de brillo metálico.', color: '#7689a4' },
+  'Trilobites': { lugar: 'Marruecos', dato: 'Su cuerpo estaba dividido en tres franjas.', color: '#99643f' },
+  'Belemnite': { lugar: 'Rocas marinas', dato: 'Parece una punta, pero era parte de un animal parecido al calamar.', color: '#d7aa74' },
+  'Crinoideo': { lugar: 'Calizas marinas', dato: 'Parecía una flor, aunque era un animal.', color: '#deb991' },
+  'Granate': { lugar: 'India', dato: 'Sus cristales pueden tener doce caras.', color: '#a52f4a' },
+  'Aguamarina': { lugar: 'Brasil', dato: 'El hierro le da su tono azul mar.', color: '#54caeb' },
+  'Esquisto': { lugar: 'Cordilleras', dato: 'La mica hace que sus capas brillen.', color: '#858393' },
+  'Diorita': { lugar: 'Andes', dato: 'Sus motas parecen sal y pimienta.', color: '#9da9b7' },
+  'Pórfido': { lugar: 'Rocas volcánicas', dato: 'Tiene cristales grandes entre granitos diminutos.', color: '#bc7174' },
+  'Serpentinita': { lugar: 'Alpes', dato: 'Sus manchas recuerdan la piel de una serpiente.', color: '#6d9759' },
+  'Cuarzo rosa': { lugar: 'Madagascar', dato: 'Pequeñas fibras pueden darle color rosa.', color: '#faacc9' },
+  'Celestina': { lugar: 'Madagascar', dato: 'Su nombre recuerda al cielo azul.', color: '#9ed4fd' },
+  'Azufre': { lugar: 'Zonas volcánicas', dato: 'Es un elemento de color amarillo intenso.', color: '#fbe143' },
+  'Apatito': { lugar: 'Brasil', dato: 'Tus dientes contienen un mineral de esta familia.', color: '#30b9bb' },
+  'Ojo de tigre': { lugar: 'Sudáfrica', dato: 'Su banda de luz se mueve cuando lo giras.', color: '#c48739' },
+  'Piedra de luna': { lugar: 'Sri Lanka', dato: 'Capas diminutas crean un reflejo flotante.', color: '#e4e7fc' },
+  'Heliotropo': { lugar: 'India', dato: 'Sus puntos rojos contienen hierro.', color: '#3b8c68' },
+  'Unakita': { lugar: 'Estados Unidos', dato: 'Mezcla minerales verdes y rosas.', color: '#89af59' },
+  'Plata nativa': { lugar: 'México', dato: 'Puede crecer en hilos retorcidos.', color: '#c2cee0' },
+  'Bismuto': { lugar: 'Bolivia', dato: 'El bismuto fundido puede formar escaleras de colores al enfriarse.', color: '#c28ae8' },
+  'Limonita': { lugar: 'Zonas con hierro', dato: 'Es una mezcla de minerales que da pigmentos ocres.', color: '#bc762c' },
+  'Madera petrificada': { lugar: 'Arizona', dato: 'Los minerales conservan los anillos del árbol.', color: '#ad6b43' },
+  'Helecho fósil': { lugar: 'Antiguos pantanos', dato: 'Los helechos ya existían antes de los dinosaurios.', color: '#b5a261' },
+  'Huevo de dinosaurio': { lugar: 'Mongolia', dato: 'Se han encontrado nidos con varios huevos juntos.', color: '#e2ba88' },
+  'Tanzanita': { lugar: 'Tanzania', dato: 'Cambia de tono según el ángulo desde el que la mires.', color: '#6357e1' },
+  'Peridoto': { lugar: 'Egipto', dato: 'Es una variedad verde del olivino.', color: '#9dce32' },
+  'Obsidiana': { lugar: 'México', dato: 'Es vidrio natural formado por lava.', color: '#3f3955' },
+  'Sílex': { lugar: 'Rocas calizas', dato: 'Se usaba para hacer herramientas de bordes afilados.', color: '#837889' },
+  'Carbón': { lugar: 'Asturias', dato: 'Procede de plantas enterradas hace millones de años.', color: '#3a414c' },
+  'Gabro': { lugar: 'Suelo oceánico', dato: 'Se enfría más despacio que el basalto.', color: '#575e6b' },
+  'Turmalina': { lugar: 'Brasil', dato: 'Un cristal puede ser rosa por dentro y verde por fuera.', color: '#37b889' },
+  'Estaurolita': { lugar: 'Galicia', dato: 'Dos cristales pueden crecer formando una cruz.', color: '#9e5035' },
+  'Vanadinita': { lugar: 'Marruecos', dato: 'Forma pequeños prismas rojos de seis lados.', color: '#e85b29' },
+  'Rodocrosita': { lugar: 'Argentina', dato: 'El manganeso le da su tono rosa.', color: '#ee7088' },
+  'Labradorita': { lugar: 'Canadá', dato: 'Al girarla aparecen reflejos de colores.', color: '#498ba9' },
+  'Crisocola': { lugar: 'Chile', dato: 'Contiene cobre y suele ser azul verdosa.', color: '#25ada4' },
+  'Larimar': { lugar: 'República Dominicana', dato: 'Sus dibujos parecen olas del mar.', color: '#5ecdea' },
+  'Sugilita': { lugar: 'Sudáfrica', dato: 'Puede ser de un violeta muy intenso.', color: '#9555b9' },
+  'Casiterita': { lugar: 'Galicia', dato: 'De ella se obtiene estaño.', color: '#835e52' },
+  'Cromita': { lugar: 'Sudáfrica', dato: 'De ella se obtiene cromo para el acero inoxidable.', color: '#474757' },
+  'Pirolusita': { lugar: 'Brasil', dato: 'Contiene manganeso y puede manchar de negro.', color: '#62697d' },
+  'Ámbar': { lugar: 'Mar Báltico', dato: 'Es resina de árboles antiguos.', color: '#f69d18' },
+  'Pez fósil': { lugar: 'Antiguos lagos', dato: 'A veces se distinguen hasta las espinas de las aletas.', color: '#83a7a5' },
+  'Diente de dinosaurio': { lugar: 'Marruecos', dato: 'Su forma da pistas sobre lo que comía.', color: '#d6b176' },
+  'Alejandrita': { lugar: 'Urales', dato: 'Puede verse verde de día y rojiza bajo una bombilla cálida.', color: '#28b6a2' },
+  'Ópalo de fuego': { lugar: 'México', dato: 'Su color recuerda una llama.', color: '#ff651e' },
+  'Geoda': { lugar: 'Uruguay', dato: 'Una roca sencilla por fuera puede esconder cristales por dentro.', color: '#9e73df' },
+  'Ónice': { lugar: 'Brasil', dato: 'Sus bandas paralelas permiten tallar dibujos en capas.', color: '#454156' },
+  'Lava cordada': { lugar: 'Hawái', dato: 'La superficie de la lava se arruga como una cuerda.', color: '#615353' },
+  'Fulgurita': { lugar: 'Dunas', dato: 'Un rayo puede fundir arena y crear un tubo de vidrio.', color: '#cda67c' },
+  'Wulfenita': { lugar: 'Arizona', dato: 'Forma pequeñas placas cuadradas de color naranja.', color: '#f29927' },
+  'Cianita': { lugar: 'Brasil', dato: 'Su dureza cambia según la dirección del cristal.', color: '#4875cb' },
+  'Rosa del desierto': { lugar: 'Sáhara', dato: 'Sus pétalos son cristales que atrapan arena.', color: '#edbd8d' },
+  'Cuarzo rutilado': { lugar: 'Brasil', dato: 'Las agujas de su interior son otro mineral.', color: '#e9d2a4' },
+  'Ópalo': { lugar: 'Australia', dato: 'Contiene agua en su estructura.', color: '#b9e0fa' },
+  'Charoíta': { lugar: 'Siberia', dato: 'Sus remolinos violetas parecen pinceladas.', color: '#9756cc' },
+  'Ojo de halcón': { lugar: 'Sudáfrica', dato: 'Sus fibras reflejan una franja de luz azulada.', color: '#29638f' },
+  'Azurita': { lugar: 'Marruecos', dato: 'Se usaba para pintar cielos azules.', color: '#2456bd' },
+  'Oro nativo': { lugar: 'Ríos de Alaska', dato: 'Se puede aplanar hasta formar láminas finísimas.', color: '#f7bc24' },
+  'Platino': { lugar: 'Sudáfrica', dato: 'Es más denso que el oro.', color: '#b7c1cc' },
+  'Mercurio nativo': { lugar: 'Minas de cinabrio', dato: 'Es un metal líquido y tóxico que nunca debemos tocar.', color: '#a4b0cd' },
+  'Ámbar con insecto': { lugar: 'Mar Báltico', dato: 'La resina atrapó al insecto antes de endurecerse.', color: '#ee991c' },
+  'Huella de dinosaurio': { lugar: 'La Rioja', dato: 'La distancia entre huellas ayuda a calcular su velocidad.', color: '#996844' },
+  'Nautilo fósil': { lugar: 'Antiguos mares', dato: 'Su concha enrollada tenía cámaras.', color: '#d2b583' },
+  'Diamante': { lugar: 'Botsuana', dato: 'Está formado por carbono como el grafito del lápiz.', color: '#9ee3fc' },
+  'Meteorito': { lugar: 'Antártida', dato: 'Llegó a la Tierra desde el espacio.', color: '#575567' },
+};
+
+/* Ilustraciones vectoriales por familia. Conservamos los dibujos originales de 1.º. */
+function ilustrarEjemplar(p) {
+  const { color } = NATURALEZA[p.n];
+  const base = '<path d="M7 56L21 28 51 15 79 25 94 61 74 83 36 88 12 74Z"/>';
+  const brillos = '<path fill="white" opacity=".45" d="M21 28L51 15 79 25 46 26 14 49Z"/><path fill="#142143" opacity=".21" d="M12 74L51 75 82 57 79 25 94 61 74 83 36 88Z"/>';
+  const gema = '<path d="M7 39L25 16H75L93 39 50 89Z"/><path fill="white" opacity=".42" d="M7 39L25 16H75L63 39 50 16 33 39Z"/><path fill="#171c47" opacity=".3" d="M7 39H33L50 89ZM63 39L75 16 93 39 50 89Z"/><path fill="white" d="M24 24L28 12 32 24 44 28 32 32 28 44 24 32 12 28Z"/>';
+  const cristal = [ -34, 30, 0 ].map((r,i)=>`<g transform="rotate(${r} 50 81) translate(0 ${i===2?0:18}) scale(1 ${i===2?1:.75})"><path d="M33 76V28L51 7 67 28V76L51 86Z"/><path fill="#22234b" opacity=".27" d="M51 7L67 28V76L51 86V37L33 28Z"/><path fill="white" opacity=".55" d="M33 28L51 7 42 30V72L33 76Z"/></g>`).join('');
+  const fosiles = {
+    'Erizo de mar fósil':'M50 51Q24 11 50 28Q76 11 50 51Q5 40 31 56Q24 80 50 51Q76 80 69 56Q95 40 50 51',
+    'Coral fósil':'M50 73V34M50 55L31 48V35M50 64L69 53V39M69 48L78 43',
+    'Hoja fósil':'M28 73L65 32M35 65Q23 31 70 29Q72 70 35 65',
+    'Trilobites':'M50 27C18 27 32 73 50 74C68 73 82 27 50 27M50 30V71M32 43H68M34 53H66M39 63H61',
+    'Belemnite':'M32 69L48 33 66 40 32 69M48 33Q66 27 66 40',
+    'Crinoideo':'M49 73V51L31 34M49 51L42 30M49 51L57 29M49 51L69 35',
+    'Madera petrificada':'M50 29A22 22 0 1 1 49 29ZM50 40A11 11 0 1 1 49 40Z',
+    'Helecho fósil':'M30 74L66 29M42 59L40 40M42 59L62 57M54 45L53 33M54 45L69 43',
+    'Huevo de dinosaurio':'M50 29C30 29 24 72 50 72C76 72 70 29 50 29Z',
+    'Ámbar con insecto':'M50 38V65M50 45Q20 21 35 52L50 50Q82 20 66 52L50 50M38 61L50 54 62 61',
+    'Pez fósil':'M25 51Q45 27 67 51Q45 75 25 51L25 51M67 51L77 41V61ZM28 51H65',
+    'Diente de dinosaurio':'M35 31L61 33Q64 60 32 72Q47 49 35 31Z',
+    'Huella de dinosaurio':'M50 70V31M50 57L29 41M50 57L71 41',
+    'Nautilo fósil':'M51 51C50 38 34 52 49 60C68 68 77 32 50 30C19 27 19 74 51 74'
+  };
+  const vetas = Array.from({length: 4},(_,i)=>`<path d="M20 ${43+i*8}Q44 ${20+i*9+p.c} 56 ${40+i*8}T82 ${40+i*7}" fill="none" stroke="${i%2?'white':'#152554'}" opacity=".35" stroke-width="${2+(i+p.i)%4}"/>`).join('');
+  const motas = Array.from({length:18},(_,i)=>`<circle cx="${25+(i*19+p.c)%53}" cy="${34+(i*7+p.i)%36}" r="${1+i%3}" fill="${i%2?'white':'#152554'}" opacity=".5"/>`).join('');
+  const dibujo = fosiles[p.n] ? base + brillos + `<path d="${fosiles[p.n]}" stroke="#482820" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>`
+    : p.t === 5 && p.n !== 'Meteorito' ? gema : p.t === 1 || p.t === 3 ? cristal
+    : base + brillos + (p.i%2 ? motas : vetas);
+  return `<svg viewBox="0 0 100 100" fill="${color}">${dibujo}</svg>`;
+}
 
 /* ---- js/46-piedras-datos.js ---- */
 /* Catálogo de piedras: nombre y archivo de dibujo por curso (en el orden de la vitrina) y los dibujos SVG que ya existen.
@@ -1652,26 +1957,8 @@ const clavePiedra = p => p.c + '.' + p.i;
 const clavesPiedras = a => piedrasGanadas(a).map(clavePiedra);
 const nuevasPiedras = (a, antes) => piedrasGanadas(a).filter(p => !antes.includes(clavePiedra(p)));
 let PIEDRAS_PEND = []; /* piedras ganadas al acabar el tutorial: se anuncian en el resultado de la práctica guiada */
-const PCOL = [['#F87171', '#B91C1C'], ['#FB923C', '#C2410C'], ['#FBBF24', '#B45309'], ['#A3E635', '#4D7C0F'], ['#34D399', '#047857'], ['#22D3EE', '#0E7490'],
-  ['#60A5FA', '#1D4ED8'], ['#A78BFA', '#6D28D9'], ['#F472B6', '#BE185D'], ['#94A3B8', '#475569'], ['#D6B58C', '#8A6A3F']];
-const PNOM = ['Ágata', 'Jaspe', 'Ámbar', 'Jade', 'Malaquita', 'Turquesa', 'Lapislázuli', 'Amatista', 'Cuarzo rosa', 'Granito', 'Arenisca'];
-function piedraGen(k, tam, oro) {
-  let x = (k + 1) * 2654435761 % 4294967296; const r = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
-  const [c1, c2] = oro ? ['#FCD34D', '#B45309'] : PCOL[k % PCOL.length];
-  const pts = []; for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2, rr = 34 + r() * 8; pts.push([50 + Math.cos(t) * rr * 1.1, 52 + Math.sin(t) * rr * .86]); }
-  let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 0; i < 12; i++) { const p = pts[i], q = pts[(i + 1) % 12]; d += `Q${p[0]} ${p[1]} ${(p[0] + q[0]) / 2} ${(p[1] + q[1]) / 2}`; } d += 'Z';
-  const tipo = Math.floor(r() * 4), id = 'pd' + k;
-  const dib = tipo === 0 ? Array.from({ length: 5 }, () => `<circle cx="${30 + r() * 40}" cy="${34 + r() * 36}" r="${2 + r() * 4}" fill="${c2}" opacity=".45"/>`).join('')
-    : tipo === 1 ? `<path d="M14 ${44 + r() * 8}Q50 ${30 + r() * 20} 88 ${46 + r() * 8}M16 ${60 + r() * 6}Q50 ${50 + r() * 16} 86 ${62 + r() * 6}" stroke="${c2}" stroke-width="3" fill="none" opacity=".4"/>`
-    : tipo === 2 ? `<circle cx="50" cy="52" r="${10 + r() * 8}" fill="none" stroke="${c2}" stroke-width="3" opacity=".35"/><circle cx="50" cy="52" r="${20 + r() * 6}" fill="none" stroke="${c2}" stroke-width="2.5" opacity=".25"/>` : '';
-  return `<svg width="${tam}" height="${tam}" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
-  <ellipse cx="50" cy="92" rx="30" ry="4" fill="currentColor" opacity=".12"/><path d="${d}" fill="${c1}"/><g clip-path="url(#${id})">${dib}<path d="M20 70Q50 92 84 66L90 100H10Z" fill="${c2}" opacity=".25"/></g>
-  <path d="M32 30Q44 22 58 25" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity="${oro ? .9 : .55}"/>${oro ? '<path d="M74 22l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#fff"/>' : ''}</svg>`;
-}
-/* Dibujo de una piedra: su SVG si ya existe; si no, el dibujo generado de relleno. */
 function piedra(p, tam = 64) {
-  const dib = PIEDRAS_SVG[p.f];
-  if (!dib) return piedraGen(p.c * 30 + p.i, tam, p.t === 5);
+  const dib = PIEDRAS_SVG[p.f] || ilustrarEjemplar(p);
   return dib.replace(/<svg /, `<svg width="${tam}" height="${tam}" aria-hidden="true" `).replace(/(<svg[^>]*>)/, '$1<ellipse cx="50" cy="94" rx="28" ry="3.5" fill="currentColor" opacity=".12"/>');
 }
 /* Icono del botón de inicio: la última piedra ganada, o la silueta si aún no tiene ninguna. */
@@ -1682,18 +1969,6 @@ function nuevaPiedra(r) {
   const vis = ns.slice(0, 3);
   return `<button class="nueva-p" onclick="PCUR=${ns[0].c};PCUR_A=alumno().id;go('piedras')">${vis.map(p => piedra(p, 52)).join('')}<span><b>${ns.length === 1 ? '¡Nueva piedrecita!' : `¡${ns.length} piedrecitas nuevas!`}</b><small>${esc(vis.map(p => p.n).join(', '))} · Ver mi colección</small></span></button>`;
 }
-const PDES = ['Se forma dentro de las rocas de los volcanes, capa a capa. Si la cortas, ¡aparecen rayas de colores!',
-  'Es muy dura y la luz no la atraviesa. Hace miles de años se usaba para hacer collares y sellos.',
-  '¡No es una piedra de verdad! Es resina de árboles antiquísimos que se endureció. A veces guarda un insecto dentro.',
-  'Es tan dura que antiguamente se hacían hachas con ella. En China es un símbolo de buena suerte.',
-  'Es verde con rayas que parecen olas. Molida, se usaba para pintar de verde hace miles de años.',
-  'Su color es tan bonito que un color lleva su nombre. Los antiguos egipcios la ponían en sus joyas.',
-  'Es azul intenso con puntitos dorados, como un cielo con estrellas. Con ella se hacía la pintura azul más cara.',
-  'Es un cuarzo morado. Crece en cristales con punta dentro de rocas huecas llamadas geodas.',
-  'Es un cuarzo de color rosa suave. El cuarzo es uno de los minerales que más hay en la Tierra.',
-  'Nace de lava que se enfría muy despacio bajo tierra. Tiene puntitos de colores y es tan fuerte que se usa en edificios.',
-  'Está hecha de granos de arena pegados durante millones de años. Muchas catedrales están construidas con ella.'];
-const DESC_NOM = Object.fromEntries(PNOM.map((n, i) => [n, PDES[i]]));
 let PCUR = 0, PCUR_A = '';
 function verCursoP(c) { PCUR = c; pintar(); }
 function verPiedra(c, i) {
@@ -1704,7 +1979,7 @@ function verPiedra(c, i) {
   o.innerHTML = `<div class="pzv-c" role="dialog" aria-label="${gan ? p.n : 'Piedra por conseguir'}">
   <button class="pzv-x" onclick="cerrarPiedra()" aria-label="Cerrar">${ico('x', 22)}</button>
   <div class="pzv-p">${gan ? piedra(p, 190) : piedraSil(190)}</div><small class="pzv-n">${PTIPOS[p.t]} · ${c}.º · ${i + 1} de ${L.length}</small><h2>${gan ? p.n : '¿Qué piedra será?'}</h2>
-  <p>${(gan && DESC_NOM[p.n]) || PTIPO_DES[p.t]}</p><p><b>${gan ? 'Lo conseguiste:' : 'Para conseguirla:'}</b> ${esc(p.txt)}</p>
+  ${gan ? `<p><b>Dónde se encuentra</b><br>${NATURALEZA[p.n].lugar}</p><p class="curiosidad">${NATURALEZA[p.n].dato}</p>` : `<p>${PTIPO_DES[p.t]}</p>`}<p><b>${gan ? 'Tu logro' : 'Para conseguirla'}</b><br>${esc(gan ? p.txt.replace(/^Consigue /, 'Conseguiste ').replace(/^Aprende /, 'Aprendiste ').replace(/^Reúne /, 'Reuniste ').replace(/^Prueba /, 'Probaste ') : p.txt)}</p>
   <div class="pzv-nav"><button onclick="verPiedra(${c},${i - 1})" ${i ? '' : 'disabled'} aria-label="Anterior">‹</button><button onclick="verPiedra(${c},${i + 1})" ${i + 1 < L.length ? '' : 'disabled'} aria-label="Siguiente">›</button></div></div>`;
   o.onclick = e => { if (e.target === o) cerrarPiedra(); };
   document.body.appendChild(o); if (gan) { SON.tono(880, .12); SON.tono(1320, .18, 'sine', .08, .08); }
@@ -1728,7 +2003,7 @@ function aplicarDalton() { document.documentElement.classList.toggle('dalton', !
    Tabula está en el mismo dominio y puede leerlo. También se puede descargar en CSV desde la Zona del tutor. */
 function resumenTabula() {
   return { app: 'calculi', v: 1, ts: Date.now(), alumnos: EST.alu.map(a => ({ id: a.id, n: a.n, curso: cursoDe(a), estrellas: totalEstrellas(a), diasPractica: a.dias.length, ultimoDia: a.dias[a.dias.length - 1] || null,
-    trucos: ESTR.lista.filter(e => (a.e[e.id] || {}).n > 0 || e.curso === cursoDe(a)).map(e => { const p = a.e[e.id] || {}, d = dominio(a, e.id); return { id: e.id, nombre: e.n, curso: e.curso, trimestre: e.tri, dominio: d === null ? null : Math.round(d * 100), semaforo: semaforo(a, e.id), estrellas: p.est || 0, intentos: p.n || 0, ultimo: p.ult || null }; }) })) };
+    trucos: ESTR.lista.filter(e => (a.e[e.id] || {}).n > 0 || e.curso === cursoDe(a)).map(e => { const p = a.e[e.id] || {}, d = dominio(a, e.id); return { id: e.id, nombre: e.n, curso: e.curso, trimestre: e.tri, dominio: d === null ? null : Math.round(d * 100), semaforo: semaforo(a, e.id), estrellas: p.est || 0, intentos: p.n || 0, nivel: nivelPara(a,e), segundos: tiempoMedio(a,e.id), ultimo: p.ult || null }; }) })) };
 }
 function publicarTabula() { try { localStorage.setItem('calc.tabula', JSON.stringify(resumenTabula())); } catch (e) {} }
 function csvTabula() {
@@ -1842,7 +2117,7 @@ function itemProblema(e, prev) {
 
 /* ---------- Prueba inicial: decide dónde empieza cada alumno ----------
    Dos operaciones de cada truco de su curso, en orden y sin ayudas. Si acierta las dos, ese truco queda superado (1 estrella).
-   Termina al fallar dos trucos seguidos (o al acabar el curso). */
+   Alterna los bloques del curso hasta explorarlos todos. */
 function itemDiag() {
   const e = SES.lista[SES.k]; return Object.assign({ id: e.id, nivel: 2, diag: true }, prepararItem(e.item(2), 2));
 }
@@ -1850,20 +2125,20 @@ function avanzarDiag(bien) {
   SES.cuenta.push(bien);
   if (SES.cuenta.length < 2 && bien) return itemDiag();          // segunda pregunta del mismo truco
   const ok = SES.cuenta.length === 2 && SES.cuenta.every(Boolean);
-  SES.res.push({ id: SES.lista[SES.k].id, ok }); SES.fallos2 = ok ? 0 : (SES.fallos2 || 0) + 1; SES.cuenta = []; SES.k++;
-  if (SES.fallos2 >= 2 || SES.k >= SES.lista.length) return null;
+  SES.res.push({ id: SES.lista[SES.k].id, ok }); SES.cuenta = []; SES.k++;
+  if (SES.k >= SES.lista.length) return null;
   return itemDiag();
 }
 function terminarDiag(a) {
   const sup = SES.res.filter(x => x.ok).map(x => x.id);
-  if (!MODO_DOCENTE) { for (const id of sup) { const p = progreso(a, id); if (!p.est) p.est = 1; p.tut = true; if (!p.n) p.n = 1; p.h = (p.h || []).concat([1, 1]).slice(-20); agendar(a, id, true); } a.diag = hoy(); a.mt = Date.now(); guardar(); }
+  if (!MODO_DOCENTE) { for (const id of sup) { const p = progreso(a, id); if (!p.est) p.est = 1; p.tut = true; if (!p.n) p.n = 1; p.h = (p.h || []).concat([1, 1]).slice(-20); agendar(a, id, true); } a.diagnostico = SES.res; a.diag = hoy(); a.mt = Date.now(); guardar(); }
   const sig = ESTR.delCurso(cursoDe(a)).find(e => !sup.includes(e.id));
-  RES = { tipo: 'diag', sup, sig: sig && sig.id };
+  RES = { tipo: 'diag', bloques: SES.res, sup, sig: sig && sig.id };
   SON.fin(); go('res');
 }
 function resDiag(r) {
   const s = ESTR.get(r.sig);
-  return `<div class="res pop">${mascota(130, 'feliz')}<h2>¡Prueba terminada!</h2>
+  return `<div class="res pop">${mascota(130, 'feliz')}<h2>¡Prueba terminada!</h2>${resumenBloques(r.bloques)}
   <p class="mut" style="margin:0;font-size:1.1rem">${r.sup.length ? `Ya sabes ${r.sup.length} ${r.sup.length === 1 ? 'truco' : 'trucos'}: ${esc(r.sup.map(id => ESTR.get(id).n).join(', '))}.` : 'Empezamos desde el principio. ¡Vas a aprender mucho!'}</p>
   ${s ? `<div class="bub" style="text-align:left">Empiezas por: <b>${esc(s.n)}</b></div>` : '<div class="bub">¡Ya dominas todos los trucos de tu curso!</div>'}</div>
   <div class="acts"><button class="bt" onclick="${s ? `EID='${s.id}';TUT=0;go('tut')` : "go('inicio')"}">${s ? 'Aprender ese truco' : 'Seguir'}${ico('chev', 20, 2.4)}</button></div>`;
@@ -1888,7 +2163,7 @@ function abrirTutor(destino = 'tz') {
   if (Date.now() < TZ.hasta && EST.ajustes.pin) return irDestino();
   TZ.fase = EST.ajustes.pin ? 'pedir' : 'crear'; go('pin');
 }
-function irDestino() { if (TZ.destino === 'docente') { MODO_DOCENTE = true; ALU_DOCENTE.curso = VCURSO = EST.ajustes.curso || 1; go('inicio'); } else { TZ.sub = ''; go('tz'); } }
+function irDestino() { if (TZ.destino === 'copia') { TZ.destino='tz'; exportar(); go('inicio'); return; } if (TZ.destino === 'docente') { MODO_DOCENTE = true; ALU_DOCENTE.curso = VCURSO = EST.ajustes.curso || 1; go('inicio'); } else { TZ.sub = ''; go('tz'); } }
 
 SC.pin = () => {
   const T = { crear: ['Crea un PIN de 4 cifras', 'Se pedirá para entrar en la Zona del tutor y en el Modo Docente. Tras escribirlo, no se vuelve a pedir durante 5 minutos.'],
@@ -1949,7 +2224,7 @@ function tzProgreso(a) {
   if (!a) return `<p class="note">Añade un alumno en la pestaña Alumnos.</p>`;
   const sem = semana(a), max = Math.max(5, ...sem.map(x => x.n)), L = ESTR.delCurso(cursoDe(a)), dom = L.filter(e => semaforo(a, e.id) === 'v').length;
   const reforzar = ESTR.lista.filter(e => e.curso <= cursoDe(a) && ['r', 'a'].includes(semaforo(a, e.id)));
-  return `<div class="stats"><div><b>${sem.reduce((s, x) => s + x.n, 0)}</b><small>Esta semana</small></div><div><b>${racha(a)} ${racha(a) === 1 ? 'día' : 'días'}</b><small>Racha</small></div>
+  return `${evolucion(a)}<div class="stats"><div><b>${sem.reduce((s, x) => s + x.n, 0)}</b><small>Esta semana</small></div><div><b>${racha(a)} ${racha(a) === 1 ? 'día' : 'días'}</b><small>Racha</small></div>
   <div><b>${totalEstrellas(a)}</b><small>Estrellas</small></div><div><b>${dom}/${L.length}</b><small>Dominados ${nomCurso(cursoDe(a))}</small></div></div>
   <div class="wk">${sem.map(x => `<div><i class="${x.n ? 'on' : ''}" style="height:${Math.round((x.n / max) * 100)}%"></i><small>${x.l}</small></div>`).join('')}</div>
   <div class="gt">Para reforzar</div><div class="list">${reforzar.length ? reforzar.map(e => fila('', esc(e.n), `Truco: ${esc(e.truco)}${nivelTxt(a, e)}`, `EID='${e.id}';go('estr')`, barraDom(a, e))).join('') : `<div class="row"><span class="tx2"><span>Nada pendiente</span><small>Aparecen aquí los trucos con menos del 80 % de aciertos.</small></span></div>`}</div>
@@ -1966,7 +2241,7 @@ function tzClase() {
   const c = TZ.curso || EST.ajustes.curso || 1, L = ESTR.delCurso(c), AL = EST.alu.filter(a => cursoDe(a) === c);
   const sel = chipsCurso(c, 'cursoClase', ESTR.cursos());
   if (!AL.length) return sel + `<p class="note">No hay alumnos de ${nomCurso(c)}. Cambia el curso de cada alumno en la pestaña Alumnos.</p>`;
-  return `${sel}<div class="tbl"><table><tr><th>Alumno</th>${L.map(e => `<th title="${esc(e.n)}">${e.orden}</th>`).join('')}<th>★</th></tr>
+  return `${sel}${panelClase(AL,L)}<div class="tbl"><table><tr><th>Alumno</th>${L.map(e => `<th title="${esc(e.n)}">${e.orden}</th>`).join('')}<th>★</th></tr>
   ${AL.map(a => `<tr><td><button onclick="EST.act='${a.id}';guardarAjustes();TZ.tab='prog';pintar()" style="font-weight:500">${esc(a.n)}</button></td>${L.map(e => `<td><i class="sem ${semaforo(a, e.id)}"></i></td>`).join('')}<td>${totalEstrellas(a)}</td></tr>`).join('')}</table></div>
   ${(() => { const E = erroresClase(AL).filter(x => (ESTR.get(x.id) || {}).curso === c).slice(0, 8); return `<div class="gt">Errores más frecuentes de la clase</div>` + (E.length ? `<div class="list">${E.map(x => `<div class="row"><span class="tx2"><span>${esc(x.pista)}</span><small>${esc(x.truco)} · ${x.alumnos.length} ${x.alumnos.length === 1 ? 'alumno' : 'alumnos'} (${esc(x.alumnos.slice(0, 4).join(', '))}${x.alumnos.length > 4 ? '…' : ''}) · ${x.veces} veces</small></span></div>`).join('')}</div><p class="note">Ideas para trabajar en la pizarra: empieza por el error que comparten más alumnos.</p>` : '<p class="note">Aún no hay errores registrados.</p>'); })()}
   <p class="note"><i class="sem v"></i> ≥ 80 % · <i class="sem a"></i> ≥ 50 % · <i class="sem r"></i> menos · <i class="sem g"></i> sin datos. Números = orden de los trucos:</p>
@@ -2004,7 +2279,9 @@ function borrarAlu(id) { const a = EST.alu.find(x => x.id === id); if (!confirm(
 function tzAjustes() {
   const A = EST.ajustes, sw = (k, t, s) => fila('', t, s, `EST.ajustes.${k}=!EST.ajustes.${k};guardarAjustes();pintar()`, `<span class="sw${A[k] ? ' on' : ''}"></span>`);
   const tema = { auto: 'Automático', light: 'Claro', dark: 'Oscuro' }[A.tema];
-  return `${accSec()}<div class="gt">Aula</div><div class="list">
+  return `${accSec()}<div class="gt">Práctica</div><div class="list">
+  ${sw('sinRitmo','Sin adaptación por velocidad','Ajustar el nivel solo según los aciertos autónomos')}
+  <p class="note">Último guardado local · ${ultimoGuardado()}</p></div><div class="gt">Aula</div><div class="list">
   ${fila('users', 'Perfil', A.perfil === 'docente' ? 'Docente: toda la clase' : 'Familias: en casa', "EST.ajustes.perfil=EST.ajustes.perfil==='docente'?'familia':'docente';guardarAjustes();pintar()", `<span class="val">Cambiar</span>`)}
   ${fila('grad', 'Curso de la clase', 'Para los alumnos nuevos y la pestaña Clase', "EST.ajustes.curso=(EST.ajustes.curso||1)%6+1;guardarAjustes();pintar()", `<span class="val">${nomCurso(EST.ajustes.curso || 1)}</span>`)}
   ${sw('abierto', 'Todos los trucos abiertos', 'También los de cursos superiores')}
@@ -2044,6 +2321,137 @@ function resumenFamilias() {
   <button class="bt" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#txr').value).then(()=>toast('Texto copiado'),()=>{$('#txr').select();document.execCommand('copy');toast('Texto copiado')})">${ico('copy', 18)}Copiar texto</button></div>`;
 }
 
+/* ---- js/51-aprendizaje.js ---- */
+/* La prueba intercala bloques para que dos errores no oculten áreas completas. */
+function bloque(id) {
+  if (/^(fraccion|decimal|decimas|medio|equivalentes|porcentaje|descuento|fdp|proporcion|complemento|pormedio|entremedio|por01)/.test(id)) return 'Fracciones, decimales y proporciones';
+  if (/^(tabla|mult|conmutar|por|divi|entre|cuadrados|potencias|raices|dobleymitad)/.test(id)) return 'Multiplicación y división';
+  if (/^(versincontar|descomponer|amigos|orden|usar5|decenas|centenas|estimar)/.test(id)) return 'Sentido numérico y estimación';
+  return 'Suma y resta';
+}
+function ordenDiagnostico(a) {
+  const grupos = new Map();
+  for (const e of ESTR.delCurso(cursoDe(a))) {
+    const b = bloque(e.id);
+    if (!grupos.has(b)) grupos.set(b, []);
+    grupos.get(b).push(e);
+  }
+  const lista = [];
+  while (lista.length < ESTR.delCurso(cursoDe(a)).length)
+    for (const g of grupos.values()) if (g.length) lista.push(g.shift());
+  return lista;
+}
+function resumenBloques(datos) {
+  const grupos = [...new Set(datos.map(x=>bloque(x.id)))];
+  return grupos.map(b=>{
+    const xs = datos.filter(x=>bloque(x.id)===b);
+    const primero = xs.find(x=>!x.ok);
+    return `<p><b>${b}</b> · ${xs.filter(x=>x.ok).length}/${xs.length}<br>${primero ? 'Practicar ' + esc(ESTR.get(primero.id)?.n || '') : 'Seguir repasando'}</p>`;
+  }).join('');
+}
+function planHoy(a) {
+  if (a.mision === hoy()) return [];
+  const vistos = ESTR.lista.filter(e=>e.curso <= cursoDe(a) && a.e[e.id]?.n && abierta(a,e));
+  if (!vistos.length) return [];
+  const ultimos = new Map();
+  for (const x of a.historial || []) ultimos.set(x.id,x.r);
+  const fallos = vistos.filter(e=>['ayuda','error'].includes(ultimos.get(e.id)));
+  const pendientes = tocaRepasar(a).filter(e=>vistos.includes(e));
+  const debiles = vistos.sort((x,y)=>(dominio(a,x.id)??.5)-(dominio(a,y.id)??.5));
+  const lista = [...new Set([...pendientes.slice(0,2), ...fallos.slice(0,3), ...debiles])];
+  return Array.from({length:5},(_,i)=>lista[i%lista.length].id);
+}
+function serie(tipo, ids) {
+  const items = ids.map(id=>{
+    const e = ESTR.get(id), nivel = nivelPara(alumno(),e);
+    return { ...prepararItem(e.item(nivel),nivel), id, nivel };
+  });
+  empezar(tipo, items);
+}
+function lanzarMision() {
+  const plan = planHoy(alumno());
+  if (plan.length) serie('mision',plan);
+  else continuar();
+}
+function actividadAsignada(a) {
+  const t = a.tarea, e = ESTR.get(t?.id);
+  if (!e || t.hechas >= 5) return '';
+  return `<button class="bt sec" onclick="hacerTarea()">Tarea · ${esc(e.n)} · ${t.hechas}/5</button>`;
+}
+function hacerTarea() {
+  const t = alumno().tarea;
+  serie('tarea',Array(5-t.hechas).fill(t.id));
+}
+function panelClase(alumnos, lista) {
+  const estado = alumnos.map(a=>lista.map(e=>semaforo(a,e.id)));
+  const apoyo = estado.filter(f=>f.includes('r') || f.includes('a')).length;
+  const sinDatos = estado.filter(f=>f.every(s=>s==='g')).length;
+  const grupos = lista.map(e=>({e, miembros:alumnos.filter(a=>['r','a'].includes(semaforo(a,e.id)))}))
+    .filter(g=>g.miembros.length).sort((a,b)=>b.miembros.length-a.miembros.length);
+  const grupo = grupos[0];
+  return `<section class="plan"><b>Refuerzo de hoy</b>
+    <p>${apoyo} con refuerzo · ${alumnos.length-apoyo-sinDatos} sin alertas · ${sinDatos} sin datos suficientes</p>
+    <p>${grupo ? esc(grupo.e.n)+' · '+grupo.miembros.length+' necesitan práctica' : 'Aún no hay trucos en rojo o ámbar.'}</p>
+    <label>Truco <select id="asignar" onchange="seleccionarGrupo()">${lista.map(e=>`<option value="${e.id}" ${e===grupo?.e?'selected':''}>${esc(e.n)}</option>`).join('')}</select></label>
+    <button class="bt sec" onclick="AULA.curso=${lista[0].curso};AULA.ids=[document.getElementById('asignar').value];abrirAula('proy')">Proyectar este truco</button><p>Selecciona el grupo o modifica la selección sugerida.</p>
+    <button onclick="seleccionarGrupo(true)">Toda la clase</button> · <button onclick="seleccionarGrupo()">Solo refuerzo</button>
+    ${alumnos.map(a=>`<label><input class="destino" type="checkbox" value="${a.id}" ${grupo?.miembros.includes(a)?'checked':''}> ${esc(a.n)}
+      <small>${a.tarea ? esc(ESTR.get(a.tarea.id)?.n || '')+' · '+a.tarea.hechas+'/5 · '+a.tarea.aciertos+' sin ayuda' : ''}</small></label>`).join('')}
+    <button class="bt" onclick="asignarGrupo()">Asignar 5 ejercicios</button></section>`;
+}
+function seleccionarGrupo(todos=false) {
+  for (const el of document.querySelectorAll('.destino')) {
+    const a=EST.alu.find(x=>x.id===el.value);
+    el.checked=todos || ['r','a'].includes(semaforo(a,$('#asignar').value));
+  }
+}
+function asignarGrupo() {
+  const ids = [...document.querySelectorAll('.destino:checked')].map(el=>el.value);
+  const grupo = EST.alu.filter(a=>ids.includes(a.id));
+  if (!grupo.length) return toast('Selecciona al menos un alumno');
+  if (grupo.some(a=>a.tarea && a.tarea.hechas<5) && !confirm('¿Sustituir las tareas pendientes del grupo?')) return;
+  for (const a of grupo) {
+    a.tarea={id:$('#asignar').value,hechas:0,aciertos:0};
+    a.mt=Date.now();
+  }
+  guardarAjustes(); pintar(); toast('Tarea asignada');
+}
+function evolucion(a) {
+  const h = a.historial || [];
+  const filas = [0,7].map(n=>{
+    const xs=h.filter(x=>x.d>=masDias(-n-6) && x.d<=masDias(-n));
+    if (!xs.length) return '';
+    const pct = f=>Math.round(100*xs.filter(f).length/xs.length)+' %';
+    const t=xs.filter(x=>x.t>0);
+    return `<p><b>${n?'7 días anteriores':'Últimos 7 días'} · ${xs.length} ejercicios</b><br>
+      ${pct(x=>x.r!=='error')} correctos · ${pct(x=>x.r==='solo')} sin ayuda · ${pct(x=>x.r==='ayuda')} con ayuda
+      ${t.length?' · '+(t.reduce((s,x)=>s+x.t,0)/t.length/10).toFixed(1)+' s de media':''}</p>`;
+  }).join('');
+  return `<details class="plan"><summary>Evolución y prueba inicial</summary>
+    ${filas || 'Se mostrará al practicar.'}<small>Hasta 500 respuestas recientes. El tiempo solo incluye aciertos autónomos en operaciones, sin la lectura inicial.</small>
+    ${a.diagnostico?.length?'<h3>Prueba inicial</h3>'+resumenBloques(a.diagnostico):''}</details>`;
+}
+
+function practicarErrores() {
+  const ids = RES.refuerzo;
+  EID = ids[0];
+  const ejemplos = ids.map(id=>{
+    const ejemplo = RES.ejemplos[id];
+    let g = ESTR.get(id).guiada();
+    // Buscar una práctica con los mismos operandos si el generador lo permite.
+    for (let i=0; i<12 && g.final.q!==ejemplo; i++) g = ESTR.get(id).guiada();
+    return {...g,id};
+  });
+  empezar('guiada', ejemplos);
+  SES.comprobar = ids;
+}
+function leerProblema(c) {
+  return `<button class="bt sec" onclick="${salirSesion()}">Salir</button>
+    <div class="card"><h2>${esc(c.txt)}</h2>
+    <button class="bt sec" onclick="decir(actual().txt)">Escuchar</button></div>
+    <button class="bt" onclick="SES.leido=true;SES.tq=Date.now();pintar()">Ya lo he leído</button>`;
+}
+
 /* ---- js/52-cuenta.js ---- */
 /* ===== Cuenta de Google (Firebase) y sincronización. Mismo patrón que Lectori y Barri.
    Proyecto compartido «mis-apps-educativas». Firestore: calculo/{uid} (campos meta: ajustes y borrados, y ts) y calculo/{uid}/alu/{id} ({d: JSON del alumno, mt}).
@@ -2079,12 +2487,13 @@ async function fbLogout() { try { if (FB) await FB.auth.signOut(); } catch (e) {
 const fbErr = e => { const c = e && e.code || ''; return c.includes('unauthorized-domain') ? 'Este dominio no está autorizado en Firebase (Authentication › Configuración › Dominios autorizados).' : c.includes('permission-denied') ? 'Firebase rechaza el acceso: revisa las reglas de Firestore (docs/firebase.md).' : c.includes('popup-closed') || c.includes('cancelled-popup') ? 'Se cerró la ventana de Google antes de terminar.' : c.includes('network') ? 'Sin conexión. Se sincronizará cuando vuelva internet.' : (e && e.message) || 'Error desconocido'; };
 
 /* Ajustes generales que viajan a la nube (los de este dispositivo, como voz, sonido o tema, no) */
-const metaOf = () => { const A = EST.ajustes; return { aj: { pin: A.pin || '', perfil: A.perfil || '', curso: A.curso || 1, abierto: !!A.abierto, reto: A.reto | 0 }, gmt: EST.gmt || 0, del: EST.del || {} }; };
+const metaOf = () => { const A = EST.ajustes; return { aj: { pin: A.pin || '', perfil: A.perfil || '', curso: A.curso || 1, abierto: !!A.abierto, sinRitmo: !!A.sinRitmo, reto: A.reto | 0 }, gmt: EST.gmt || 0, del: EST.del || {} }; };
 function applyMeta(m) {
   const a = m && m.aj && typeof m.aj === 'object' ? m.aj : {}, A = EST.ajustes;
   if (a.perfil === 'docente' || a.perfil === 'familia') A.perfil = a.perfil;
   if (typeof a.pin === 'string' && /^\d{4}$/.test(a.pin)) A.pin = a.pin;
   if ([1, 2, 3, 4, 5, 6].includes(a.curso)) A.curso = a.curso;
+  if (typeof a.sinRitmo === 'boolean') A.sinRitmo = a.sinRitmo;
   if (typeof a.abierto === 'boolean') A.abierto = a.abierto;
   if ([0, 200, 500, 1000, 2000].includes(a.reto)) A.reto = a.reto;
   EST.gmt = +m.gmt || 0;
@@ -2097,7 +2506,7 @@ function setLocal(id, o) {
   if (o === null) { if (i >= 0) { EST.alu.splice(i, 1); if (EST.act === id) EST.act = null; } return; }
   if (i >= 0) EST.alu[i] = o; else EST.alu.push(o);
 }
-const saveRaw = () => { try { localStorage.setItem(KEY, JSON.stringify(EST)); } catch (e) {} };
+const saveRaw = () => persistir();
 function syncSoon() { if (!FBU || SYNC.busy || MODO_DOCENTE) return; clearTimeout(SYNC.t); SYNC.t = setTimeout(() => syncNow().catch(() => {}), 15000); }
 async function syncNow(force) {
   if (!FBU || !FB || SYNC.busy || MODO_DOCENTE) return;

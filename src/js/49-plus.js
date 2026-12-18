@@ -100,7 +100,7 @@ function itemProblema(e, prev) {
 
 /* ---------- Prueba inicial: decide dónde empieza cada alumno ----------
    Dos operaciones de cada truco de su curso, en orden y sin ayudas. Si acierta las dos, ese truco queda superado (1 estrella).
-   Termina al fallar dos trucos seguidos (o al acabar el curso). */
+   Alterna los bloques del curso hasta explorarlos todos. */
 function itemDiag() {
   const e = SES.lista[SES.k]; return Object.assign({ id: e.id, nivel: 2, diag: true }, prepararItem(e.item(2), 2));
 }
@@ -108,20 +108,20 @@ function avanzarDiag(bien) {
   SES.cuenta.push(bien);
   if (SES.cuenta.length < 2 && bien) return itemDiag();          // segunda pregunta del mismo truco
   const ok = SES.cuenta.length === 2 && SES.cuenta.every(Boolean);
-  SES.res.push({ id: SES.lista[SES.k].id, ok }); SES.fallos2 = ok ? 0 : (SES.fallos2 || 0) + 1; SES.cuenta = []; SES.k++;
-  if (SES.fallos2 >= 2 || SES.k >= SES.lista.length) return null;
+  SES.res.push({ id: SES.lista[SES.k].id, ok }); SES.cuenta = []; SES.k++;
+  if (SES.k >= SES.lista.length) return null;
   return itemDiag();
 }
 function terminarDiag(a) {
   const sup = SES.res.filter(x => x.ok).map(x => x.id);
-  if (!MODO_DOCENTE) { for (const id of sup) { const p = progreso(a, id); if (!p.est) p.est = 1; p.tut = true; if (!p.n) p.n = 1; p.h = (p.h || []).concat([1, 1]).slice(-20); agendar(a, id, true); } a.diag = hoy(); a.mt = Date.now(); guardar(); }
+  if (!MODO_DOCENTE) { for (const id of sup) { const p = progreso(a, id); if (!p.est) p.est = 1; p.tut = true; if (!p.n) p.n = 1; p.h = (p.h || []).concat([1, 1]).slice(-20); agendar(a, id, true); } a.diagnostico = SES.res; a.diag = hoy(); a.mt = Date.now(); guardar(); }
   const sig = ESTR.delCurso(cursoDe(a)).find(e => !sup.includes(e.id));
-  RES = { tipo: 'diag', sup, sig: sig && sig.id };
+  RES = { tipo: 'diag', bloques: SES.res, sup, sig: sig && sig.id };
   SON.fin(); go('res');
 }
 function resDiag(r) {
   const s = ESTR.get(r.sig);
-  return `<div class="res pop">${mascota(130, 'feliz')}<h2>¡Prueba terminada!</h2>
+  return `<div class="res pop">${mascota(130, 'feliz')}<h2>¡Prueba terminada!</h2>${resumenBloques(r.bloques)}
   <p class="mut" style="margin:0;font-size:1.1rem">${r.sup.length ? `Ya sabes ${r.sup.length} ${r.sup.length === 1 ? 'truco' : 'trucos'}: ${esc(r.sup.map(id => ESTR.get(id).n).join(', '))}.` : 'Empezamos desde el principio. ¡Vas a aprender mucho!'}</p>
   ${s ? `<div class="bub" style="text-align:left">Empiezas por: <b>${esc(s.n)}</b></div>` : '<div class="bub">¡Ya dominas todos los trucos de tu curso!</div>'}</div>
   <div class="acts"><button class="bt" onclick="${s ? `EID='${s.id}';TUT=0;go('tut')` : "go('inicio')"}">${s ? 'Aprender ese truco' : 'Seguir'}${ico('chev', 20, 2.4)}</button></div>`;

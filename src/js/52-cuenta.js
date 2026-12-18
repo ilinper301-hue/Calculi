@@ -32,12 +32,13 @@ async function fbLogout() { try { if (FB) await FB.auth.signOut(); } catch (e) {
 const fbErr = e => { const c = e && e.code || ''; return c.includes('unauthorized-domain') ? 'Este dominio no está autorizado en Firebase (Authentication › Configuración › Dominios autorizados).' : c.includes('permission-denied') ? 'Firebase rechaza el acceso: revisa las reglas de Firestore (docs/firebase.md).' : c.includes('popup-closed') || c.includes('cancelled-popup') ? 'Se cerró la ventana de Google antes de terminar.' : c.includes('network') ? 'Sin conexión. Se sincronizará cuando vuelva internet.' : (e && e.message) || 'Error desconocido'; };
 
 /* Ajustes generales que viajan a la nube (los de este dispositivo, como voz, sonido o tema, no) */
-const metaOf = () => { const A = EST.ajustes; return { aj: { pin: A.pin || '', perfil: A.perfil || '', curso: A.curso || 1, abierto: !!A.abierto, reto: A.reto | 0 }, gmt: EST.gmt || 0, del: EST.del || {} }; };
+const metaOf = () => { const A = EST.ajustes; return { aj: { pin: A.pin || '', perfil: A.perfil || '', curso: A.curso || 1, abierto: !!A.abierto, sinRitmo: !!A.sinRitmo, reto: A.reto | 0 }, gmt: EST.gmt || 0, del: EST.del || {} }; };
 function applyMeta(m) {
   const a = m && m.aj && typeof m.aj === 'object' ? m.aj : {}, A = EST.ajustes;
   if (a.perfil === 'docente' || a.perfil === 'familia') A.perfil = a.perfil;
   if (typeof a.pin === 'string' && /^\d{4}$/.test(a.pin)) A.pin = a.pin;
   if ([1, 2, 3, 4, 5, 6].includes(a.curso)) A.curso = a.curso;
+  if (typeof a.sinRitmo === 'boolean') A.sinRitmo = a.sinRitmo;
   if (typeof a.abierto === 'boolean') A.abierto = a.abierto;
   if ([0, 200, 500, 1000, 2000].includes(a.reto)) A.reto = a.reto;
   EST.gmt = +m.gmt || 0;
@@ -50,7 +51,7 @@ function setLocal(id, o) {
   if (o === null) { if (i >= 0) { EST.alu.splice(i, 1); if (EST.act === id) EST.act = null; } return; }
   if (i >= 0) EST.alu[i] = o; else EST.alu.push(o);
 }
-const saveRaw = () => { try { localStorage.setItem(KEY, JSON.stringify(EST)); } catch (e) {} };
+const saveRaw = () => persistir();
 function syncSoon() { if (!FBU || SYNC.busy || MODO_DOCENTE) return; clearTimeout(SYNC.t); SYNC.t = setTimeout(() => syncNow().catch(() => {}), 15000); }
 async function syncNow(force) {
   if (!FBU || !FB || SYNC.busy || MODO_DOCENTE) return;

@@ -24,6 +24,10 @@ function limpiarAlu(a) {
       /* repaso espaciado: caja 0-5 y fecha del próximo repaso */ caja: Math.max(0, Math.min(5, v.caja | 0)), prox: /^\d{4}-\d\d-\d\d$/.test(v.prox || '') ? v.prox : '' };
   }
   return { id: /^[a-z0-9]{6,20}$/.test(a.id || '') ? a.id : nid(), n: ss(a.n, 20) || 'Alumno', curso: [1, 2, 3, 4, 5, 6].includes(a.curso) ? a.curso : 1, av: Math.max(0, Math.min(AVATARES.length - 1, a.av | 0)), mt: +a.mt > 0 ? +a.mt : 0, e, dias: (Array.isArray(a.dias) ? a.dias : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400),
+    historial: (Array.isArray(a.historial) ? a.historial : []).filter(x => x && /^[a-z0-9]{2,20}$/.test(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.d) && ['solo','ayuda','error'].includes(x.r)).slice(-500).map(x => ({ id: String(x.id), d: String(x.d), r: x.r, t: Math.max(0, Math.min(600, x.t|0)) })),
+    diagnostico: (Array.isArray(a.diagnostico) ? a.diagnostico : []).filter(x => x && /^[a-z0-9]{2,20}$/.test(x.id)).slice(-20).map(x=>({id:String(x.id),ok:!!x.ok})),
+    tarea: a.tarea && /^[a-z0-9]{2,20}$/.test(a.tarea.id) ? {id:String(a.tarea.id), hechas:Math.max(0,Math.min(5,a.tarea.hechas|0)), aciertos:Math.max(0,Math.min(5,a.tarea.aciertos|0))} : null,
+    mision: /^\d{4}-\d\d-\d\d$/.test(a.mision) ? a.mision : '',
     /* cálculo diario: mejor marca y aciertos por día */ diario: { mejor: Math.max(0, (a.diario || {}).mejor | 0), d: Object.fromEntries(Object.entries((a.diario || {}).d || {}).filter(([d]) => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-60).map(([d, n]) => [d, Math.max(0, n | 0)])) },
     /* aciertos por día (reto de clase) */ aci: limpiarDias(a.aci),
     /* errores típicos: {truco: {pista: veces}} */ err: limpiarErr(a.err),
@@ -37,14 +41,14 @@ const limpiarDel = o => Object.fromEntries(Object.entries(o && typeof o === 'obj
 function migrar(d) {
   if (!d || typeof d !== 'object') return estadoVacio();
   const base = estadoVacio();
-  const out = { v: VERSION_DATOS, alu: (Array.isArray(d.alu) ? d.alu : []).map(limpiarAlu).slice(0, 60), act: d.act || null, ajustes: Object.assign(base.ajustes, d.ajustes || {}), gmt: +d.gmt || 0, del: limpiarDel(d.del) };
+  const out = { guardado: Number(d.guardado) || 0, v: VERSION_DATOS, alu: (Array.isArray(d.alu) ? d.alu : []).map(limpiarAlu).slice(0, 60), act: d.act || null, ajustes: Object.assign(base.ajustes, d.ajustes || {}), gmt: +d.gmt || 0, del: limpiarDel(d.del) };
   if (!out.alu.some(a => a.id === out.act)) out.act = null;
   return out;
 }
 let EST = estadoVacio();
 function cargar() { try { EST = migrar(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { EST = estadoVacio(); } }
 let tPub = null;
-function guardar() { if (MODO_DOCENTE) return; const ac = EST.alu.find(a => a.id === EST.act), t = Date.now(); if (ac) ac.mt = t; EST.gmt = t; try { localStorage.setItem(KEY, JSON.stringify(EST)); } catch (e) {} if (typeof syncSoon === 'function') syncSoon(); clearTimeout(tPub); tPub = setTimeout(() => typeof publicarTabula === 'function' && publicarTabula(), 2000); }
+function guardar() { if (MODO_DOCENTE) return; const ac = EST.alu.find(a => a.id === EST.act), t = Date.now(); if (ac) ac.mt = t; EST.gmt = t; persistir(); if (typeof syncSoon === 'function') syncSoon(); clearTimeout(tPub); tPub = setTimeout(() => typeof publicarTabula === 'function' && publicarTabula(), 2000); }
 
 /** Modo Docente: todo abierto, no se guarda nada (como en Lectori y Barri). */
 let MODO_DOCENTE = false;
@@ -57,8 +61,12 @@ function progreso(a, id) { return a.e[id] || (a.e[id] = { tut: false, est: 0, h:
 function tiempoMedio(a, id) { const t = ((a.e[id] || {}).tm || []).filter(x => x > 0).slice(-10); return t.length ? Math.round(t.reduce((s, x) => s + x, 0) / t.length) / 10 : null; }
 
 /** Registra un resultado (1 acierto sin ayuda, 0 fallo o con ayuda) para el dominio y el repaso. */
-function registrar(id, ok, dseg) {
+function registrar(id, ok, dseg, resultado = ok ? 'solo' : 'error') {
   const a = alumno(); if (!a) return;
+  if (!MODO_DOCENTE) {
+    (a.historial ||= []).push({id, d:hoy(), r:resultado, t:dseg});
+    a.historial = a.historial.slice(-500);
+  }
   const p = progreso(a, id); p.h.push(ok ? 1 : 0); p.h = p.h.slice(-20); p.ult = hoy(); p.n++;
   p.tm = (p.tm || []).concat(Math.max(0, Math.min(600, dseg | 0))).slice(-20);
   if (ok) a.aci[hoy()] = (a.aci[hoy()] || 0) + 1;
@@ -80,4 +88,32 @@ function alumnosDeOtrasApps() {
   try { const B = JSON.parse(localStorage.getItem('barri.v1') || 'null'), pr = B && (B.profs || B.stu || {}); Object.values(pr && typeof pr === 'object' ? pr : {}).forEach(p => p && p.name && out.push({ n: ss(p.name, 20), de: 'Barri' })); } catch (e) {}
   const ya = new Set(EST.alu.map(a => a.n.toLowerCase())), vistos = new Set();
   return out.filter(x => { const k = x.n.toLowerCase(); if (ya.has(k) || vistos.has(k)) return false; vistos.add(k); return true; });
+}
+
+let reintentoLocal;
+function ultimoGuardado() {
+  return EST.guardado ? new Date(EST.guardado).toLocaleString('es-ES') : 'Sin fecha registrada';
+}
+function persistir() {
+  clearTimeout(reintentoLocal);
+  const aviso = document.getElementById('sinGuardar');
+  const fecha = Date.now();
+  try {
+    localStorage.setItem(KEY, JSON.stringify({...EST, guardado:fecha}));
+    EST.guardado = fecha;
+    aviso?.remove();
+    return true;
+  } catch {
+    if (!aviso) {
+      const nodo = document.createElement('aside');
+      nodo.id = 'sinGuardar';
+      nodo.setAttribute('role','alert');
+      nodo.innerHTML = `No se pudo guardar en este dispositivo. Último guardado · ${ultimoGuardado()}
+        <button onclick="persistir()">Reintentar</button>
+        <button onclick="abrirTutor('copia')">Copia del tutor</button>`;
+      document.body.prepend(nodo);
+    }
+    reintentoLocal = setTimeout(persistir, 15000);
+    return false;
+  }
 }

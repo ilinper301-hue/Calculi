@@ -27,3 +27,6 @@ Calculi escribe (2 s después de cada cambio) un resumen en la clave **`calc.tab
 - Pendiente: leer de Firestore para otros dispositivos (cuando Calculi sincronice con Google).
 
 Mientras tanto, la Zona del tutor de Calculi › Aula › «Descargar evaluación (CSV)» da los mismos datos en una hoja de cálculo.
+
+El resumen v1 conserva sus campos y añade dos valores opcionales en cada truco.
+`nivel` indica el nivel sugerido del 1 al 3. `segundos` es la media en segundos de las respuestas con tiempo o `null` si faltan datos. Las nuevas sesiones excluyen los intentos con ayuda, los fallos y la lectura inicial. Los tiempos históricos conservan su definición original.

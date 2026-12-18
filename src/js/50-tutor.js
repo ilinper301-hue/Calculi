@@ -6,7 +6,7 @@ function abrirTutor(destino = 'tz') {
   if (Date.now() < TZ.hasta && EST.ajustes.pin) return irDestino();
   TZ.fase = EST.ajustes.pin ? 'pedir' : 'crear'; go('pin');
 }
-function irDestino() { if (TZ.destino === 'docente') { MODO_DOCENTE = true; ALU_DOCENTE.curso = VCURSO = EST.ajustes.curso || 1; go('inicio'); } else { TZ.sub = ''; go('tz'); } }
+function irDestino() { if (TZ.destino === 'copia') { TZ.destino='tz'; exportar(); go('inicio'); return; } if (TZ.destino === 'docente') { MODO_DOCENTE = true; ALU_DOCENTE.curso = VCURSO = EST.ajustes.curso || 1; go('inicio'); } else { TZ.sub = ''; go('tz'); } }
 
 SC.pin = () => {
   const T = { crear: ['Crea un PIN de 4 cifras', 'Se pedirá para entrar en la Zona del tutor y en el Modo Docente. Tras escribirlo, no se vuelve a pedir durante 5 minutos.'],
@@ -67,7 +67,7 @@ function tzProgreso(a) {
   if (!a) return `<p class="note">Añade un alumno en la pestaña Alumnos.</p>`;
   const sem = semana(a), max = Math.max(5, ...sem.map(x => x.n)), L = ESTR.delCurso(cursoDe(a)), dom = L.filter(e => semaforo(a, e.id) === 'v').length;
   const reforzar = ESTR.lista.filter(e => e.curso <= cursoDe(a) && ['r', 'a'].includes(semaforo(a, e.id)));
-  return `<div class="stats"><div><b>${sem.reduce((s, x) => s + x.n, 0)}</b><small>Esta semana</small></div><div><b>${racha(a)} ${racha(a) === 1 ? 'día' : 'días'}</b><small>Racha</small></div>
+  return `${evolucion(a)}<div class="stats"><div><b>${sem.reduce((s, x) => s + x.n, 0)}</b><small>Esta semana</small></div><div><b>${racha(a)} ${racha(a) === 1 ? 'día' : 'días'}</b><small>Racha</small></div>
   <div><b>${totalEstrellas(a)}</b><small>Estrellas</small></div><div><b>${dom}/${L.length}</b><small>Dominados ${nomCurso(cursoDe(a))}</small></div></div>
   <div class="wk">${sem.map(x => `<div><i class="${x.n ? 'on' : ''}" style="height:${Math.round((x.n / max) * 100)}%"></i><small>${x.l}</small></div>`).join('')}</div>
   <div class="gt">Para reforzar</div><div class="list">${reforzar.length ? reforzar.map(e => fila('', esc(e.n), `Truco: ${esc(e.truco)}${nivelTxt(a, e)}`, `EID='${e.id}';go('estr')`, barraDom(a, e))).join('') : `<div class="row"><span class="tx2"><span>Nada pendiente</span><small>Aparecen aquí los trucos con menos del 80 % de aciertos.</small></span></div>`}</div>
@@ -84,7 +84,7 @@ function tzClase() {
   const c = TZ.curso || EST.ajustes.curso || 1, L = ESTR.delCurso(c), AL = EST.alu.filter(a => cursoDe(a) === c);
   const sel = chipsCurso(c, 'cursoClase', ESTR.cursos());
   if (!AL.length) return sel + `<p class="note">No hay alumnos de ${nomCurso(c)}. Cambia el curso de cada alumno en la pestaña Alumnos.</p>`;
-  return `${sel}<div class="tbl"><table><tr><th>Alumno</th>${L.map(e => `<th title="${esc(e.n)}">${e.orden}</th>`).join('')}<th>★</th></tr>
+  return `${sel}${panelClase(AL,L)}<div class="tbl"><table><tr><th>Alumno</th>${L.map(e => `<th title="${esc(e.n)}">${e.orden}</th>`).join('')}<th>★</th></tr>
   ${AL.map(a => `<tr><td><button onclick="EST.act='${a.id}';guardarAjustes();TZ.tab='prog';pintar()" style="font-weight:500">${esc(a.n)}</button></td>${L.map(e => `<td><i class="sem ${semaforo(a, e.id)}"></i></td>`).join('')}<td>${totalEstrellas(a)}</td></tr>`).join('')}</table></div>
   ${(() => { const E = erroresClase(AL).filter(x => (ESTR.get(x.id) || {}).curso === c).slice(0, 8); return `<div class="gt">Errores más frecuentes de la clase</div>` + (E.length ? `<div class="list">${E.map(x => `<div class="row"><span class="tx2"><span>${esc(x.pista)}</span><small>${esc(x.truco)} · ${x.alumnos.length} ${x.alumnos.length === 1 ? 'alumno' : 'alumnos'} (${esc(x.alumnos.slice(0, 4).join(', '))}${x.alumnos.length > 4 ? '…' : ''}) · ${x.veces} veces</small></span></div>`).join('')}</div><p class="note">Ideas para trabajar en la pizarra: empieza por el error que comparten más alumnos.</p>` : '<p class="note">Aún no hay errores registrados.</p>'); })()}
   <p class="note"><i class="sem v"></i> ≥ 80 % · <i class="sem a"></i> ≥ 50 % · <i class="sem r"></i> menos · <i class="sem g"></i> sin datos. Números = orden de los trucos:</p>
@@ -122,7 +122,9 @@ function borrarAlu(id) { const a = EST.alu.find(x => x.id === id); if (!confirm(
 function tzAjustes() {
   const A = EST.ajustes, sw = (k, t, s) => fila('', t, s, `EST.ajustes.${k}=!EST.ajustes.${k};guardarAjustes();pintar()`, `<span class="sw${A[k] ? ' on' : ''}"></span>`);
   const tema = { auto: 'Automático', light: 'Claro', dark: 'Oscuro' }[A.tema];
-  return `${accSec()}<div class="gt">Aula</div><div class="list">
+  return `${accSec()}<div class="gt">Práctica</div><div class="list">
+  ${sw('sinRitmo','Sin adaptación por velocidad','Ajustar el nivel solo según los aciertos autónomos')}
+  <p class="note">Último guardado local · ${ultimoGuardado()}</p></div><div class="gt">Aula</div><div class="list">
   ${fila('users', 'Perfil', A.perfil === 'docente' ? 'Docente: toda la clase' : 'Familias: en casa', "EST.ajustes.perfil=EST.ajustes.perfil==='docente'?'familia':'docente';guardarAjustes();pintar()", `<span class="val">Cambiar</span>`)}
   ${fila('grad', 'Curso de la clase', 'Para los alumnos nuevos y la pestaña Clase', "EST.ajustes.curso=(EST.ajustes.curso||1)%6+1;guardarAjustes();pintar()", `<span class="val">${nomCurso(EST.ajustes.curso || 1)}</span>`)}
   ${sw('abierto', 'Todos los trucos abiertos', 'También los de cursos superiores')}

@@ -62,11 +62,11 @@ function ritmo(a, e) {
 }
 /** Nivel de ítem (1 dibujo, 2 sin dibujo, 3 teclado) según semáforo y ritmo. */
 function nivelPara(a, e) {
-  const s = semaforo(a, e.id), lento = ritmo(a, e) === 'lento';
+  const s = semaforo(a, e.id), lento = !EST.ajustes.sinRitmo && ritmo(a, e) === 'lento';
   return s === 'v' ? (lento ? 2 : 3) : s === 'a' ? (lento ? 1 : 2) : 1;
 }
 /** ¿Respuesta lenta? dseg en décimas de segundo. */
-const esLento = (e, dseg) => dseg > 0 && dseg >= 2 * tObj(e) * 10;
+const esLento = (e, dseg) => !EST.ajustes.sinRitmo && dseg > 0 && dseg >= 2 * tObj(e) * 10;
 
 /** Normaliza un ítem: opciones si faltan, enteros, hueco presente. */
 function prepararItem(it, nivel) {

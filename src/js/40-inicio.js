@@ -21,7 +21,7 @@ function atrasMovil() {
   if (scr === 'ej' && SES) { const s = salirSesion(); SES = null; (0, eval)(s.replace('SES=null;', '')); return true; }
   if (scr === 'wel' && WEL > 0) { WEL--; pintar(); return true; }
   if (scr === 'tz' && TZ.sub) { TZ.sub = ''; pintar(); return true; }
-  if (scr === 'res' && RES && (RES.tipo === 'repaso' || RES.tipo === 'diario' || RES.tipo === 'diag')) { go('inicio'); return true; }
+  if (scr === 'res' && RES && (['mision','tarea','refuerzo','repaso'].includes(RES.tipo) || RES.tipo === 'diario' || RES.tipo === 'diag')) { go('inicio'); return true; }
   if (scr === 'res' && RES && RES.tipo === 'tablas') { go('tablas'); return true; }
   if (scr === 'inicio' || scr === 'wel' || scr === 'tz' && !TZ.sub) { if (scr === 'tz') { go('inicio'); return true; } return false; }
   go(PADRE[scr] || 'inicio'); return true;
@@ -110,23 +110,21 @@ SC.inicio = () => {
     <input class="inp" id="nom" maxlength="20" placeholder="Nombre" autocomplete="off"><button class="bt w" onclick="const n=$('#nom').value.trim();if(n){crearAlumno(n,avLibre());pintar()}">Crear alumno</button>${importables()}</div>
     <button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button></div>`;
   const e = sugerida(a), p = a.e[e.id] || {}, hayRepaso = ESTR.lista.some(x => (a.e[x.id] || {}).n > 0);
-  const sigTxt = MODO_DOCENTE ? 'Todos los trucos abiertos, sin guardar' : !p.tut ? `Aprender: ${e.n}` : !p.n ? `Practicar: ${e.n}` : `Reto: ${e.n}`;
   const peque = !MODO_DOCENTE && cursoDe(a) <= 2; /* 1.º-2.º: menos texto y voz al tocar */
-  const saludo = MODO_DOCENTE ? '¡Modo Docente!' : `¡Hola, ${esc(a.n)}!`;
-  const frase = MODO_DOCENTE ? 'Proyecta y practica con la clase' : pick(['¿Practicamos un truco?', '¿Seguimos aprendiendo?', '¡Vamos a calcular!']);
-  return `${cabecera()}
-  <div class="greet"${peque ? ` onclick="VOZ.decir('${saludo.replace(/<[^>]*>|&[a-z]+;|'/g, '')}. ${frase.replace(/'/g, '')}')"` : ''}>${mascota(96)}<div><div class="hi">${saludo}</div><p>${frase}</p></div></div>${EST.ajustes.perfil === 'docente' ? retoHTML() : ''}
-  <div class="home-grid${peque ? ' peque' : ''}">
-  <button class="lc hero" onclick="${MODO_DOCENTE ? "VCURSO=cursoDe(alumno());go('mapa')" : 'continuar()'}"><span class="ico">${ico('play', 26)}</span><span class="tx2"><b>${MODO_DOCENTE ? 'Trucos' : 'Seguir'}</b><small>${esc(sigTxt)}</small></span></button>
-  ${!MODO_DOCENTE && !a.diag && !ESTR.delCurso(cursoDe(a)).some(x => (a.e[x.id] || {}).n) ? `<button class="lc" onclick="empezar('diag')"><span class="ico">${ico('target', 24)}</span><span class="tx2"><b>Prueba inicial</b><small>5 minutos para empezar por tu nivel</small></span></button>` : ''}
+  const actividades = `  ${!MODO_DOCENTE && !a.diag && !ESTR.delCurso(cursoDe(a)).some(x => (a.e[x.id] || {}).n) ? `<button class="lc" onclick="empezar('diag')"><span class="ico">${ico('target', 24)}</span><span class="tx2"><b>Prueba inicial</b><small>5 minutos para empezar por tu nivel</small></span></button>` : ''}
   <button class="lc" onclick="${hayRepaso ? "empezar('repaso')" : "toast('Primero practica algún truco')"}" ${hayRepaso ? '' : 'style="opacity:.6"'}><span class="ico">${ico('shuffle', 24)}</span><span class="tx2"><b>Repaso del día</b><small>${!hayRepaso ? 'Se abre cuando practiques un truco' : (() => { const t = tocaRepasar(a); return t.length ? `Hoy toca: ${esc(t.slice(0, 3).map(x => x.n).join(', '))}${t.length > 3 ? '…' : ''}` : 'Mezcla de los trucos que ya conoces'; })()}</small></span></button>
   ${cursoDe(a) >= 2 || MODO_DOCENTE ? `<button class="lc" onclick="go('tablas')"><span class="ico">${ico('chart', 24)}</span><span class="tx2"><b>Tablas de multiplicar</b><small>Tu mapa de las tablas: practica las que fallas</small></span></button>` : ''}
   ${MODO_DOCENTE ? `<button class="lc" onclick="abrirAula('proy')"><span class="ico">${ico('monitor', 24)}</span><span class="tx2"><b>Proyectar</b><small>Una operación en grande para toda la clase</small></span></button>
   <button class="lc" onclick="abrirAula('duelo')"><span class="ico">${ico('users', 24)}</span><span class="tx2"><b>Duelo por equipos</b><small>Azul contra naranja en la pizarra</small></span></button>`
-  : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}
+  : `<button class="lc" onclick="empezar('diario')"><span class="ico">${ico('flame', 24)}</span><span class="tx2"><b>Cálculo diario</b><small>${diarioHoy(a) ? `Hecho hoy ✓ · Récord: ${a.diario.mejor}` : `2 minutos · Tu récord: ${a.diario.mejor || 0}`}</small></span></button>`}`;
+  if (!MODO_DOCENTE) return inicioInfantil(a,e,p,peque,actividades);
+  return `${cabecera()}
+  <div class="greet">${mascota(96)}<div><div class="hi">¡Modo Docente!</div><p>Proyecta y practica con la clase</p></div></div>${EST.ajustes.perfil === 'docente' ? retoHTML() : ''}
+  <div class="home-grid">
+  <button class="lc hero" onclick="VCURSO=cursoDe(alumno());go('mapa')"><span class="ico">${ico('play', 26)}</span><span class="tx2"><b>Trucos</b><small>Todos los trucos abiertos, sin guardar</small></span></button>
+  ${actividades}
   </div>
-  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>
-  ${MODO_DOCENTE ? '' : `<button class="tzb" onclick="abrirTutor()">${ico('lock', 18)}Zona del tutor</button>`}`;
+  <div class="trio"><button class="hc" onclick="VCURSO=cursoDe(alumno());go('mapa')">${ico('map', 22)}Trucos</button><button class="hc" onclick="go('piedras')">${ultimaPiedra(a, 26)}Piedras</button><button class="hc" onclick="go('logros')">${ico('medal', 22)}Logros</button></div>`;
 };
 
 /* ---------- ¿Quién juega? ---------- */
