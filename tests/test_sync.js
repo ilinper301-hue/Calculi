@@ -16,13 +16,14 @@ function dispositivo(confirmar = true) {
 }
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const T0 = Date.now(), A = dispositivo(), B = dispositivo();
+  const A = dispositivo(), B = dispositivo();
   // A crea dos alumnos y sincroniza (nube vacía: sube)
   const x = A.T.crear('Ana', 0, 1), y = A.T.crear('Beto', 1, 1); await A.T.syncNow();
   assert.strictEqual(Object.keys(nube).filter(k => k.includes('/alu/')).length, 2, 'sube 2 alumnos');
   // B está en blanco: primer inicio, baja sin preguntar
   await B.T.syncNow(); assert.strictEqual(B.T.EST.alu.map(a => a.n).sort().join(), 'Ana,Beto', 'B baja los datos');
-  // A modifica Ana (mt 1000), B modifica Beto y Ana (Ana más antiguo)
+  // Las ediciones simuladas deben ser posteriores a la creación de ambos perfiles.
+  const T0 = Date.now();
   const ana = e => e.alu.find(a => a.id === x.id), beto = e => e.alu.find(a => a.id === y.id);
   ana(A.T.EST).n = 'Ana A'; ana(A.T.EST).mt = T0 + 5; await A.T.syncNow();
   ana(B.T.EST).n = 'Ana B'; ana(B.T.EST).mt = T0 + 2; beto(B.T.EST).n = 'Beto B'; beto(B.T.EST).mt = T0 + 9;
