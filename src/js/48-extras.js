@@ -51,7 +51,7 @@ function piedrasCurso(c) {
   const L = ESTR.delCurso(c); if (!L.length) return [];
   if (_PC[c] && _PC[c].n === L.length) return _PC[c].l;
   const ids = L.map(e => e.id), nom = PIEDRAS_NOM[c] || [], suma = a => ids.reduce((s, id) => s + estDe(a, id), 0);
-  const E = e => ({ txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
+  const E = e => ({ estrategia: e.id, txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
   const ord = [{ txt: 'Aprende tu primer truco de este curso', ok: a => ids.some(id => (a.e[id] || {}).tut) },
     ...L.slice(0, 11).map(E),
     { txt: `Reúne ${PIEDRA_HITOS[0]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[0] },
@@ -63,7 +63,7 @@ function piedrasCurso(c) {
   /* el nombre se toma por tipo y orden dentro del tipo (así, con menos trucos, cada tipo conserva sus nombres) */
   const tam = [4, 4, 4, 3, c === 1 ? 4 : 3, 2], ini = [0, 4, 8, 12, 15, c === 1 ? 19 : 18];
   const l = ord.map((o, i) => { let t = 0, tope = cuenta[0]; while (i >= tope && t < 5) tope += cuenta[++t];
-    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', txt: o.txt, ok: o.ok }; });
+    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', estrategia: o.estrategia, txt: o.txt, ok: o.ok }; });
   _PC[c] = { n: L.length, l }; return l;
 }
 function piedrasGanadas(a) {

@@ -568,3 +568,53 @@ svg.toca{touch-action:manipulation}
 .plan summary{font-weight:600}
 button[hidden]{display:none}
 :focus-visible{outline:3px solid #3777ec;outline-offset:3px}
+
+/* Mapa del alumno */
+.cab-mapa,.trimestres,.guia-mapa,.parada button,.marca{display:flex;align-items:center;font-family:Fredoka,sans-serif}
+.cab-mapa{justify-content:space-between}
+.cab-mapa h1{margin:0;font-size:1.75rem}
+.cab-mapa select{font:500 1rem Fredoka,sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--bd2);padding:9px;border-radius:16px}
+.trimestres{padding:4px;background:var(--soft);border-radius:17px}
+.trimestres button{flex:1;padding:10px 0;font-size:clamp(.8rem,3.8vw,1.12rem);border-radius:13px;font-weight:500}
+.trimestres [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.recorrido{--lado:23%;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:linear-gradient(#cdeeff,#effaff 25%,#e0f6de 25%);color:#192956;padding-bottom:12px}
+.montes{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.paisaje-2{background:#e3f2ff}
+.paisaje-2 .montes{filter:hue-rotate(52deg) saturate(.78)}
+.paisaje-3{background:#fff1cf}
+.paisaje-3 .montes{filter:hue-rotate(-48deg)}
+.guia-mapa{height:80px;margin:0 5%;gap:5px}
+.guia-mapa b{font-weight:500;overflow-wrap:anywhere;position:relative;border-radius:16px;background:white;padding:10px 14px;box-shadow:0 3px #16275410}
+.guia-mapa b:before{content:'';position:absolute;left:-9px;top:40%;border:5px solid transparent;border-right:6px solid white}
+.parada{position:relative}
+.curva{position:absolute;top:50%;left:var(--lado);width:calc(100% - 2 * var(--lado));height:100%;overflow:visible;z-index:-1;fill:none}
+.curva path{vector-effect:non-scaling-stroke}
+.parada:nth-of-type(odd) .curva{transform:scaleX(-1)}
+.parada button{width:100%;min-height:90px;gap:14px;padding:6px 3% 6px calc(var(--lado) - 30px);text-align:left}
+.parada:nth-of-type(odd) button{flex-direction:row-reverse;padding:6px calc(var(--lado) - 30px) 6px 3%}
+.parada button:focus-visible{outline-offset:-4px}
+.marca{flex:none;justify-content:center;width:60px;height:60px;background:var(--bola);color:white;border:4px solid white;border-radius:50%;box-shadow:0 5px var(--base),0 9px 8px #112b411c}
+.rotulo{font-size:1rem;font-weight:600;line-height:1.12;background:#ffffffef;border-radius:16px;box-shadow:0 3px #26415715;padding:9px 12px;text-wrap:balance;overflow-wrap:anywhere}
+.rotulo small{display:block;color:var(--base);font-size:.8rem;font-weight:500;margin-bottom:4px}
+.parada .dominado{--bola:#20b884;--base:#087356}
+.parada .repasar{--bola:#ffbd27;--base:#955200}
+.parada .repasar .marca{color:#623900}
+.parada .libre{--bola:#8873d7;--base:#594692}
+.parada .cerrada{--bola:#95a3b8;--base:#566381}
+.parada .siguiente-mapa{--bola:#316def;--base:#194bad}
+.siguiente-mapa .marca{transform:scale(1.13);box-shadow:0 5px var(--base),0 0 0 7px #498cff40}
+.siguiente-mapa .rotulo{background:#204594;color:white}
+.siguiente-mapa .rotulo small{color:#d5ecff}
+.premio-mapa{font-family:Fredoka,sans-serif;font-size:1.06rem;padding:10px 12px;gap:8px}
+@media(min-width:600px){
+  .recorrido{--lado:31%}
+  .parada button{min-height:116px;gap:24px}
+  .rotulo{font-size:1.28rem;padding:12px 19px}
+  .rotulo small{font-size:.95rem}
+  .marca{transform:scale(1.15)}
+  .siguiente-mapa .marca{transform:scale(1.32)}
+}
+@media(max-width:365px){
+  .rotulo{font-size:.9rem;padding:7px}
+  .rotulo small{font-size:.74rem}
+}

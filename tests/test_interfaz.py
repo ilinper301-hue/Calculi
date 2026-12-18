@@ -35,6 +35,30 @@ def probar(p):
     p.get_by_text("Reintentar", exact=True).click()
     assert js("JSON.parse(localStorage.getItem(KEY)).alu[0].n") == "Demo"
     assert not p.locator("#sinGuardar").count()
+    # El mapa respeta el curso, el trimestre y los bloqueos del motor.
+    p.get_by_text("Trucos", exact=True).first.click()
+    assert p.locator(".parada .siguiente-mapa").count() == 1
+    p.locator(".parada .cerrada").first.click()
+    assert js("scr==='mapa'")
+    p.locator(".parada .siguiente-mapa").click()
+    assert js("scr==='estr' && EID==='versincontar'")
+    p.get_by_text("Mapa de trucos",exact=True).click()
+    total = 0
+    for curso in range(1,7):
+        p.locator(".cab-mapa select").select_option(str(curso))
+        for trimestre in range(3):
+            p.locator(".trimestres button").nth(trimestre).click()
+            total += p.locator(".parada").count()
+            assert js("""()=>{const botones=[...document.querySelectorAll('.parada button')];
+                const es=ESTR.delCurso(VCURSO).filter(e=>e.tri===trimestreMapa);
+                return botones.length>0 && botones.length===es.length && botones.every((b,i)=>
+                  b.textContent.includes(es[i].n) && b.classList.contains('cerrada')!==abierta(alumno(),es[i])
+                  && b.scrollWidth<=b.clientWidth+1)}""")
+    assert total == 88
+    p.locator(".cab-mapa select").select_option('1')
+    p.locator(".premio-mapa").click()
+    assert js("scr==='estr' && EID==='versincontar'")
+    js("go('inicio')")
     p.get_by_role("button", name="Juegos", exact=True).focus()
     p.keyboard.press("Enter")
     p.get_by_text("Prueba inicial", exact=True).click()

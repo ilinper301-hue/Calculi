@@ -23,7 +23,7 @@ function inicioInfantil(a, e, p, peque, actividades) {
     </section>
     ${plan.length ? '<button class="directo" onclick="continuar()">Ir directamente al truco</button>' : ''}
     <div class="rutas">
-      <button onclick="${voz('Trucos')}VCURSO=cursoDe(alumno());go('mapa')"><span>${ico('map',32)}</span>Trucos</button>
+      <button onclick="${voz('Trucos')}trimestreMapa=0;VCURSO=cursoDe(alumno());go('mapa')"><span>${ico('map',32)}</span>Trucos</button>
       <button aria-expanded="false" aria-controls="actividades" onclick="${voz('Juegos y actividades')}const z=document.getElementById('actividades');z.hidden=!z.hidden;this.setAttribute('aria-expanded',!z.hidden);if(!z.hidden)z.scrollIntoView({block:'nearest'})"><span>${ico('game',32)}</span>Juegos</button>
     </div>
     <section id="actividades" hidden><h2>Juegos y actividades</h2>

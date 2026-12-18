@@ -143,6 +143,7 @@ function crearDesdeForm() { const n = $('#nom').value.trim(); if (!n) return $('
 SC.mapa = () => {
   const a = alumno(), sug = sugerida(a), cs = ESTR.cursos();
   if (!cs.includes(VCURSO)) VCURSO = cursoDe(a);
+  if (!MODO_DOCENTE) return mapaAlumno(a, sug, VCURSO);
   const tri = [1, 2, 3].map(t => {
     const ts = ESTR.delCurso(VCURSO).filter(e => e.tri === t).map(e => {
       const p = a.e[e.id] || {}, ab = abierta(a, e), d = dominio(a, e.id);
@@ -158,6 +159,7 @@ SC.mapa = () => {
 /* ---------- Un truco ---------- */
 SC.estr = () => {
   const e = est(), a = alumno(), p = a.e[e.id] || {};
+  if (!MODO_DOCENTE) { VCURSO = e.curso; trimestreMapa = e.tri; }
   const cur = !p.tut ? 1 : !p.n ? 2 : (p.est || 0) < 3 ? 3 : 0; /* el paso que toca ahora */
   const fila = (n, ok, t, s, act, extra = '') => `<button class="lvr ${n === cur ? 'now' : ok ? 'hecho' : 'luego'}" onclick="${act}"><span class="n${ok ? ' ok' : ''}">${ok ? ico('check', 20, 3) : n}</span><span class="tx2"><b>${t}</b><small>${s}</small>${extra}</span><span class="go">${ico('play', 20)}</span></button>`;
   return `${atras('Mapa de trucos', "go('mapa')")}

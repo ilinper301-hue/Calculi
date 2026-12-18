@@ -581,6 +581,56 @@ svg.toca{touch-action:manipulation}
 .plan summary{font-weight:600}
 button[hidden]{display:none}
 :focus-visible{outline:3px solid #3777ec;outline-offset:3px}
+
+/* Mapa del alumno */
+.cab-mapa,.trimestres,.guia-mapa,.parada button,.marca{display:flex;align-items:center;font-family:Fredoka,sans-serif}
+.cab-mapa{justify-content:space-between}
+.cab-mapa h1{margin:0;font-size:1.75rem}
+.cab-mapa select{font:500 1rem Fredoka,sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--bd2);padding:9px;border-radius:16px}
+.trimestres{padding:4px;background:var(--soft);border-radius:17px}
+.trimestres button{flex:1;padding:10px 0;font-size:clamp(.8rem,3.8vw,1.12rem);border-radius:13px;font-weight:500}
+.trimestres [aria-pressed=true]{background:var(--ac);color:var(--on)}
+.recorrido{--lado:23%;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:linear-gradient(#cdeeff,#effaff 25%,#e0f6de 25%);color:#192956;padding-bottom:12px}
+.montes{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.paisaje-2{background:#e3f2ff}
+.paisaje-2 .montes{filter:hue-rotate(52deg) saturate(.78)}
+.paisaje-3{background:#fff1cf}
+.paisaje-3 .montes{filter:hue-rotate(-48deg)}
+.guia-mapa{height:80px;margin:0 5%;gap:5px}
+.guia-mapa b{font-weight:500;overflow-wrap:anywhere;position:relative;border-radius:16px;background:white;padding:10px 14px;box-shadow:0 3px #16275410}
+.guia-mapa b:before{content:'';position:absolute;left:-9px;top:40%;border:5px solid transparent;border-right:6px solid white}
+.parada{position:relative}
+.curva{position:absolute;top:50%;left:var(--lado);width:calc(100% - 2 * var(--lado));height:100%;overflow:visible;z-index:-1;fill:none}
+.curva path{vector-effect:non-scaling-stroke}
+.parada:nth-of-type(odd) .curva{transform:scaleX(-1)}
+.parada button{width:100%;min-height:90px;gap:14px;padding:6px 3% 6px calc(var(--lado) - 30px);text-align:left}
+.parada:nth-of-type(odd) button{flex-direction:row-reverse;padding:6px calc(var(--lado) - 30px) 6px 3%}
+.parada button:focus-visible{outline-offset:-4px}
+.marca{flex:none;justify-content:center;width:60px;height:60px;background:var(--bola);color:white;border:4px solid white;border-radius:50%;box-shadow:0 5px var(--base),0 9px 8px #112b411c}
+.rotulo{font-size:1rem;font-weight:600;line-height:1.12;background:#ffffffef;border-radius:16px;box-shadow:0 3px #26415715;padding:9px 12px;text-wrap:balance;overflow-wrap:anywhere}
+.rotulo small{display:block;color:var(--base);font-size:.8rem;font-weight:500;margin-bottom:4px}
+.parada .dominado{--bola:#20b884;--base:#087356}
+.parada .repasar{--bola:#ffbd27;--base:#955200}
+.parada .repasar .marca{color:#623900}
+.parada .libre{--bola:#8873d7;--base:#594692}
+.parada .cerrada{--bola:#95a3b8;--base:#566381}
+.parada .siguiente-mapa{--bola:#316def;--base:#194bad}
+.siguiente-mapa .marca{transform:scale(1.13);box-shadow:0 5px var(--base),0 0 0 7px #498cff40}
+.siguiente-mapa .rotulo{background:#204594;color:white}
+.siguiente-mapa .rotulo small{color:#d5ecff}
+.premio-mapa{font-family:Fredoka,sans-serif;font-size:1.06rem;padding:10px 12px;gap:8px}
+@media(min-width:600px){
+  .recorrido{--lado:31%}
+  .parada button{min-height:116px;gap:24px}
+  .rotulo{font-size:1.28rem;padding:12px 19px}
+  .rotulo small{font-size:.95rem}
+  .marca{transform:scale(1.15)}
+  .siguiente-mapa .marca{transform:scale(1.32)}
+}
+@media(max-width:365px){
+  .rotulo{font-size:.9rem;padding:7px}
+  .rotulo small{font-size:.74rem}
+}
 </style>
 </head>
 <body>
@@ -1291,6 +1341,7 @@ function crearDesdeForm() { const n = $('#nom').value.trim(); if (!n) return $('
 SC.mapa = () => {
   const a = alumno(), sug = sugerida(a), cs = ESTR.cursos();
   if (!cs.includes(VCURSO)) VCURSO = cursoDe(a);
+  if (!MODO_DOCENTE) return mapaAlumno(a, sug, VCURSO);
   const tri = [1, 2, 3].map(t => {
     const ts = ESTR.delCurso(VCURSO).filter(e => e.tri === t).map(e => {
       const p = a.e[e.id] || {}, ab = abierta(a, e), d = dominio(a, e.id);
@@ -1306,6 +1357,7 @@ SC.mapa = () => {
 /* ---------- Un truco ---------- */
 SC.estr = () => {
   const e = est(), a = alumno(), p = a.e[e.id] || {};
+  if (!MODO_DOCENTE) { VCURSO = e.curso; trimestreMapa = e.tri; }
   const cur = !p.tut ? 1 : !p.n ? 2 : (p.est || 0) < 3 ? 3 : 0; /* el paso que toca ahora */
   const fila = (n, ok, t, s, act, extra = '') => `<button class="lvr ${n === cur ? 'now' : ok ? 'hecho' : 'luego'}" onclick="${act}"><span class="n${ok ? ' ok' : ''}">${ok ? ico('check', 20, 3) : n}</span><span class="tx2"><b>${t}</b><small>${s}</small>${extra}</span><span class="go">${ico('play', 20)}</span></button>`;
   return `${atras('Mapa de trucos', "go('mapa')")}
@@ -1357,7 +1409,7 @@ function inicioInfantil(a, e, p, peque, actividades) {
     </section>
     ${plan.length ? '<button class="directo" onclick="continuar()">Ir directamente al truco</button>' : ''}
     <div class="rutas">
-      <button onclick="${voz('Trucos')}VCURSO=cursoDe(alumno());go('mapa')"><span>${ico('map',32)}</span>Trucos</button>
+      <button onclick="${voz('Trucos')}trimestreMapa=0;VCURSO=cursoDe(alumno());go('mapa')"><span>${ico('map',32)}</span>Trucos</button>
       <button aria-expanded="false" aria-controls="actividades" onclick="${voz('Juegos y actividades')}const z=document.getElementById('actividades');z.hidden=!z.hidden;this.setAttribute('aria-expanded',!z.hidden);if(!z.hidden)z.scrollIntoView({block:'nearest'})"><span>${ico('game',32)}</span>Juegos</button>
     </div>
     <section id="actividades" hidden><h2>Juegos y actividades</h2>
@@ -1372,6 +1424,90 @@ function inicioInfantil(a, e, p, peque, actividades) {
     <button class="tzb" onclick="abrirTutor()">${ico('lock',18)}Zona del tutor</button>
   </main>`;
 }
+
+/* ---- js/42-mapa.js ---- */
+/* Recorrido por trimestre. Los desbloqueos y el dominio proceden del motor. */
+let trimestreMapa = 0;
+function elegirTrimestre(t) {
+  trimestreMapa = t;
+  pintar();
+  document.querySelector('.trimestres [aria-pressed=true]')?.focus({preventScroll:true});
+}
+function abrirParada(id) {
+  const e = ESTR.get(id);
+  if (!abierta(alumno(), e)) return toast(e.curso > cursoDe(alumno()) ?
+    'Es de un curso más adelante' : 'Consigue una estrella en el truco anterior');
+  EID = id;
+  go('estr');
+}
+function estadoParada(a, e, sug, pendientes) {
+  if (!abierta(a,e)) return ['cerrada','Bloqueado',ico('lock',22)];
+  if (e === sug && !estDe(a,e.id)) return ['siguiente-mapa','Siguiente reto',ico('play',26)];
+  const nivel = semaforo(a,e.id);
+  if (pendientes.includes(e) || nivel === 'a' || nivel === 'r') return ['repasar','Para repasar',ico('refresh',23)];
+  if (nivel === 'v') return ['dominado','Dominado',ico('check',28,3)];
+  return ['libre',a.e[e.id]?.tut ? 'En práctica' : 'Disponible',ico('play',20)];
+}
+function premioMapa(a, curso, sug) {
+  const lista = piedrasCurso(curso).filter(p=>!p.ok(a));
+  const accesible = p => p.estrategia && abierta(a, ESTR.get(p.estrategia));
+  const p = lista.find(p=>p.estrategia===sug.id) || lista.find(accesible) || lista[0];
+  const accion = p && accesible(p) ? `abrirParada('${p.estrategia}')` : `PCUR=${curso};PCUR_A=alumno().id;go('piedras')`;
+  return `<button class="vitrina premio-mapa" onclick="${accion}">
+    ${p ? piedra(p,54) : ico('medal',40)}
+    <span>${p ? 'Próxima piedra · '+esc(p.n) : '¡Colección completa!'}
+    <small>${p ? esc(p.txt) : 'Ver mis piedrecitas'}</small></span>${ico('chev',22)}</button>`;
+}
+function mapaAlumno(a, sug, curso) {
+  const t = trimestreMapa || (sug.curso === curso ? sug.tri : 1);
+  const items = ESTR.delCurso(curso).filter(e=>e.tri===t);
+  const pendientes = tocaRepasar(a);
+  const abiertas = items.filter(e=>abierta(a,e));
+  const mensaje = !abiertas.length ? '¡Sigue el camino!' :
+    items.includes(sug) && !estDe(a,sug.id) ? `¡Vamos, ${esc(a.n)}!` :
+    abiertas.some(e=>pendientes.includes(e)) ? '¿Repasamos juntos?' : '¡Elige un truco!';
+  return `<div class="cab-mapa">${atras('Inicio',"go('inicio')",'home')}<span class="pill">${ico('star',18)}${totalEstrellas(a)}</span></div>
+    <div class="cab-mapa"><h1>Mi mapa</h1>
+    <select aria-label="Curso del mapa" onchange="trimestreMapa=0;verCurso(Number(this.value))">
+    ${ESTR.cursos().map(c=>`<option value="${c}" ${c===curso?'selected':''}>${c}.º de Primaria</option>`).join('')}</select></div>
+    <nav class="trimestres" aria-label="Trimestre">${[1,2,3].map(n=>`<button aria-pressed="${t===n}" onclick="elegirTrimestre(${n})">${n}.${n===2?'º':'er'} trimestre</button>`).join('')}</nav>
+    <section class="recorrido paisaje-${t}">
+    ${paisajeMapa()}
+    <div class="guia-mapa">${mascota(75)}<b>${mensaje}</b></div>
+    ${items.map((e,i)=>{
+      const [estado,texto,icono] = estadoParada(a,e,sug,pendientes);
+      const n = estDe(a,e.id);
+      return `<div class="parada">
+        ${i+1<items.length ? curvaMapa() : ''}
+        <button class="${estado}" onclick="abrirParada('${e.id}')" aria-label="${esc(e.n)}, ${texto}, ${n} estrellas">
+        <span class="marca">${icono}</span>
+        <span class="rotulo"><small>${e.orden} · ${texto} ${'★'.repeat(n)}</small>${esc(e.n)}</span></button></div>`;
+    }).join('')}</section>
+    ${premioMapa(a,curso,sug)}`;
+}
+function curvaMapa() {
+  const d = 'M0 0 C0 69 100 31 100 100';
+  return `<svg class="curva" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" stroke="#fff9dc" stroke-width="22"/>
+    <path d="${d}" stroke="#d6b780" stroke-dasharray="4 10" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function paisajeMapa() {
+const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="2" rx="18" ry="5" fill="#aadfbb"/><path d="M0 0V-25" stroke="#996449" stroke-width="5"/><path d="M0-51L-16-12Q0-6 16-12Z" fill="#3daa83"/><path d="M0-55L-13-26Q0-20 13-26Z" fill="#66c798"/></g>`;
+return `<svg aria-hidden="true" class="montes" viewBox="0 0 360 560" preserveAspectRatio="none">
+<circle cx="305" cy="49" r="23" fill="#ffda66"/>
+<path fill="white" d="M259 70q-4-10 10-11q9-24 28-4q18-2 17 15Z"/>
+<path fill="#9ad6dc" d="M0 149L52 76 112 146 198 61 264 130 327 79 360 122V170H0"/>
+<path fill="#f3ffff" d="M171 88L198 61 224 88 209 84 200 94 189 83Z"/>
+<path fill="#9dddba" d="M0 107Q125 76 208 145Q308 83 360 123V225H0"/>
+<path fill="#c1ebc5" d="M0 145Q154 222 360 114V560H0"/>
+<path fill="#dff5cf" d="M0 201Q105 141 360 214V560H0"/>
+<path fill="#c9ecc4" d="M0 317Q90 400 360 288V560H0"/>
+<path fill="#e1f4d0" d="M0 411Q195 353 360 466V560H0"/>
+<path fill="#a2dfde" d="M360 481Q233 468 250 520Q265 543 161 560H360"/>
+<path fill="none" stroke="#d7f7f3" stroke-width="3" stroke-linecap="round" d="M276 508h26m28 18h16m-56 12h24"/>
+${[[18,175,.8],[40,186,.52],[333,305,.96],[309,313,.5],[28,398,.88],[10,407,.6],[185,546,.7],[209,541,.48]].map(a=>tree(...a)).join('')}
+${Array.from({length:28},(_,i)=>`<path d="M${(i*137)%354} ${172+(i*71)%347}l4 4 4-6" fill="none" stroke="#97d1a2" stroke-width="2.5" stroke-linecap="round"/>`).join('')}</svg>
+`; }
 
 /* ---- js/45-ejercicio.js ---- */
 /* ===== Tutorial, ejercicios, juego y resultado ===== */
@@ -1932,7 +2068,7 @@ function piedrasCurso(c) {
   const L = ESTR.delCurso(c); if (!L.length) return [];
   if (_PC[c] && _PC[c].n === L.length) return _PC[c].l;
   const ids = L.map(e => e.id), nom = PIEDRAS_NOM[c] || [], suma = a => ids.reduce((s, id) => s + estDe(a, id), 0);
-  const E = e => ({ txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
+  const E = e => ({ estrategia: e.id, txt: `Consigue ${PIEDRA_MIN_EST} estrellas en «${e.n}»`, ok: a => estDe(a, e.id) >= PIEDRA_MIN_EST });
   const ord = [{ txt: 'Aprende tu primer truco de este curso', ok: a => ids.some(id => (a.e[id] || {}).tut) },
     ...L.slice(0, 11).map(E),
     { txt: `Reúne ${PIEDRA_HITOS[0]} estrellas en los trucos de ${c}.º`, ok: a => suma(a) >= PIEDRA_HITOS[0] },
@@ -1944,7 +2080,7 @@ function piedrasCurso(c) {
   /* el nombre se toma por tipo y orden dentro del tipo (así, con menos trucos, cada tipo conserva sus nombres) */
   const tam = [4, 4, 4, 3, c === 1 ? 4 : 3, 2], ini = [0, 4, 8, 12, 15, c === 1 ? 19 : 18];
   const l = ord.map((o, i) => { let t = 0, tope = cuenta[0]; while (i >= tope && t < 5) tope += cuenta[++t];
-    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', txt: o.txt, ok: o.ok }; });
+    const r = i - (tope - cuenta[t]), x = r < tam[t] ? nom[ini[t] + r] || [] : []; return { c, i, t, n: x[0] || 'Piedra ' + (i + 1), f: x[1] || '', estrategia: o.estrategia, txt: o.txt, ok: o.ok }; });
   _PC[c] = { n: L.length, l }; return l;
 }
 function piedrasGanadas(a) {
