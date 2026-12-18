@@ -25,6 +25,9 @@ jobs:
       - name: Tests de las piedrecitas
         run: node tests/test_piedras.js
 
+      - name: Sincronización simulada
+        run: node tests/test_sync.js
+
       - name: Generar index.html
         run: python3 tools/build.py
 
