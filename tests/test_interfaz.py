@@ -96,6 +96,24 @@ def probar(p):
     p.reload()
     assert js("alumno().tarea.hechas===5 && alumno().historial.length>=10")
     assert p.locator(".mision").is_visible()
+    # Práctica libre de la decena desde Juegos, también sin conexión.
+    p.get_by_role("button", name="Juegos", exact=True).click()
+    p.get_by_text("Completa la decena", exact=True).click()
+    fichas = p.frame_locator('iframe[title="Completa la decena"]')
+    fichas.locator(".pool button").first.drag_to(fichas.locator("[data-hole]").last)
+    fichas.locator(".pool button").first.click()
+    fichas.get_by_text("Continuar",exact=True).click()
+    fichas.get_by_role("button",name="3",exact=True).click()
+    fichas.get_by_text("Ver fichas",exact=True).click()
+    fichas.get_by_role("button",name="13",exact=True).click()
+    assert fichas.get_by_text("¡Lo has conseguido!",exact=True).is_visible()
+    fichas.locator(".brand").click()
+    assert p.locator("#actividades").is_visible()
+    js("()=>{EID='completar10';go('estr')}")
+    p.get_by_text("Practicar con fichas",exact=True).click()
+    fichas.locator(".pool button").first.wait_for()
+    fichas.locator(".brand").click()
+    assert js("scr==='estr' && EID==='completar10'")
     assert not errores, errores
 
 

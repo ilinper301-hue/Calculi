@@ -618,3 +618,6 @@ button[hidden]{display:none}
   .rotulo{font-size:.9rem;padding:7px}
   .rotulo small{font-size:.74rem}
 }
+
+#app[data-sc="decena"]{max-width:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);height:100dvh}
+#app[data-sc="decena"] iframe{border:0;width:100%;height:100%;flex:1}

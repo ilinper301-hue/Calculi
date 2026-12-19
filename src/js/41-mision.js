@@ -29,6 +29,7 @@ function inicioInfantil(a, e, p, peque, actividades) {
     <section id="actividades" hidden><h2>Juegos y actividades</h2>
       <div class="home-grid${peque?' peque':''}">
       <button class="lc" onclick="EID=sugerida(alumno()).id;empezarJuego()"><span class="ico">${ico('game',24)}</span><span class="tx2"><b>${e.juego && e.juego.tipo === 'parejas' ? 'Parejas' : 'Cálculo rápido'}</b><small>${esc(e.n)}</small></span></button>
+      <button class="lc" onclick="abrirDecena()"><span class="ico">${ico('game',24)}</span><span class="tx2"><b>Completa la decena</b><small>Practica con fichas</small></span></button>
       ${actividades}
       <button class="lc" onclick="go('logros')"><span class="ico">${ico('medal',24)}</span><span class="tx2"><b>Logros</b></span></button>
       </div>

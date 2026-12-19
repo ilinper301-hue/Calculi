@@ -1,0 +1,160 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculi · Completa la decena</title>
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff) format('woff');font-weight:400 700}
+*{box-sizing:border-box}body{--m1:#FBBF24;--mdot:#3B82F6;--mboca:#78350F;--mlengua:#FCA5A5;margin:0;color:#192956;background:#f5f7fc;font:500 17px Fredoka,sans-serif}
+main{width:min(100%,560px);margin:auto;padding:16px 16px 30px}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation;min-height:44px}
+button:focus-visible{outline:3px solid #095ac9;outline-offset:3px}
+header,.brand,.lg,button,.steps,.question,.sum,.actions,.picks{display:flex;align-items:center;justify-content:center;gap:8px}
+header{justify-content:space-between}.brand{font-size:25px;font-weight:600}.lg{background:#13214f;border-radius:12px}
+.reset{color:#47577a;font-size:15px}.steps{margin:18px 0 20px;gap:7px}.steps span{flex:1;text-align:center;border-top:6px solid #dfe4f0;padding-top:7px;color:#5a6686;font-size:15px}
+.steps .active{border-color:#ffbd26;color:#14224c;font-weight:600}.steps .done{border-color:#15aa84;color:#08765e}
+section{background:white;border:1px solid #dee4f1;border-radius:28px;box-shadow:0 4px #e1e6f1;padding:20px 14px;text-align:center}
+h1{font-size:clamp(23px,6vw,30px);margin:0;letter-spacing:-.3px}.sum{font-size:clamp(38px,11vw,54px);gap:14px;font-weight:600;margin:12px auto 16px}.blue{color:#2463d7}.orange{color:#c25606}
+.unknown{background:#f1f4fb;border:2px dashed #b5c2dd;border-radius:15px;min-width:1.35em;color:#566587}
+.frame,.pool{display:grid;grid-template-columns:repeat(5,1fr);margin:auto;width:min(100%,388px);padding:8px;border:2px solid #bdccea;background:#edf3ff;border-radius:18px;gap:5px}
+.pool{margin-top:24px;background:#fff5e3;border-color:#ffe0a6;position:relative}
+.slot{width:100%;display:grid;grid-template-columns:100%;place-items:center;aspect-ratio:1;min-width:0;min-height:0;position:relative}
+.disc,.hole{display:block;width:85%;aspect-ratio:1;border-radius:50%;background:#4282f4;box-shadow:0 4px #245bc0;transform:translateY(-2px);pointer-events:none}
+.disc.gold{background:#ff922b;box-shadow:0 4px #d45a0a}.hole{box-shadow:none;background:#fff;border:2px dashed #829bd0;transform:none}.pool button,.frame button{touch-action:none;cursor:grab}
+.drag{position:fixed;pointer-events:none;z-index:4;box-shadow:0 6px 12px #253d6230!important;transform:translate(-50%,-50%) scale(1.1)}
+.hint .hole{background:#ffedc8;border-color:#ac500c}.ghost{opacity:.18}.question{margin:20px 0 15px;gap:6px}.question>.mas{flex:none;width:22%;height:auto}.bubble{position:relative;display:flex;align-items:center;text-align:left;background:white;border:1px solid #dde4f0;border-radius:20px;flex:1;padding:14px 6px 14px 15px;font-size:clamp(17px,4.7vw,21px);line-height:1.25;box-shadow:0 3px #e5e9f4}
+.bubble:before{content:'';position:absolute;left:-9px;top:42%;border:5px solid transparent;border-right:6px solid white}.bubble span{flex:1}.bubble button{width:42px;flex:none;color:#255bbe}
+.primary,.choice{padding:14px 10px;border-radius:18px;background:#1f3065;box-shadow:0 4px #0f1b3d;color:#fff;font-size:21px;font-weight:600;flex:1}
+.choice{background:#fff;box-shadow:0 4px #cdd7ec;border:1px solid #dce2ee;color:#192956;font-size:30px}
+.choice:disabled{background:#ffede9;color:#99422c;box-shadow:none}.actions{gap:16px}.soft{font-size:16px;color:#455474;padding:6px 10px}.actions .soft:first-child{background:#fff1c6;color:#82520a;border-radius:16px;padding:8px 18px}
+button:active{scale:.98}.caption{font-size:15px;margin-top:18px;color:#566482}.win{color:#097258}.result{padding:12px 0;font-size:22px}
+@media(min-width:900px){main{width:min(96%,1060px);padding-top:5vh}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:center}.steps{margin:28px 0 40px}.question{flex-direction:column;margin-top:0}.question>.mas{width:130px}.bubble:before{display:none}.bubble{width:100%;padding:22px;font-size:24px}.actions{margin-top:24px}section{padding:28px}.caption{font-size:18px}}
+@media(max-height:740px) and (max-width:899px){main{padding-top:6px}.steps,.sum,.question{margin:10px 0}section{padding:12px}.frame,.pool{max-width:285px}.pool{margin-top:13px}.caption{margin-top:12px}}
+
+#simple{position:relative;text-align:center}
+#simple input{position:absolute;width:1px;height:1px;opacity:0}
+#simple label{display:flex;align-items:center;justify-content:center;cursor:pointer}
+#simple .slot{min-height:44px}
+#simple .picks,#simple .question{margin-top:16px}
+#simple .choice{padding:10px}
+#simple .feedback,#simple .later,#simple .answer,#simple .finish,#simple .frame .gold{display:none}
+
+#uno:checked~section .pool .one,#dos:checked~section .pool .two{visibility:hidden}
+#uno:checked~section .frame .one .gold,#dos:checked~section .frame .two .gold{display:block}
+#uno:checked~section .frame .one .hole,#dos:checked~section .frame .two .hole{display:none}
+#uno:checked~#dos:checked~.first,#uno:checked~#dos:checked~#tres:checked~.later,#trece:checked~.answer{display:none}
+#uno:checked~#dos:checked~.later,#tres:checked~.answer,#trece:checked~.finish,#pista1:checked~.later .feedback,#pista2:checked~.answer .feedback{display:block}
+#simple .feedback{color:#8a4200;margin-top:12px}
+#simple .primary{margin:12px auto;width:100%}
+#simple .frame .slot{min-height:0}
+#simple .question{flex-direction:row}
+#simple .question svg{max-width:70px}
+#simple .bubble{font-size:18px}
+#simple p{line-height:1.4}
+#simple .caption{color:#485475;font-size:15px}
+.brand{color:inherit;text-decoration:none}
+body.embedded main{padding-top:4px}
+body.embedded .brand{font-size:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><header><a class="brand" href="./" target="_top">Calculi</a><button form="simple" type="reset" class="reset" onclick="start(round)">Reiniciar</button></header>
+<div id="exercise"><form id="simple">
+<input type="checkbox" id="uno"><input type="checkbox" id="dos">
+<input type="radio" name="rest" id="tres"><input type="radio" name="rest" id="pista1">
+<input type="radio" name="sum" id="trece"><input type="radio" name="sum" id="pista2">
+<section><h1>Completa la decena</h1>
+<div class="sum"><span class="blue">8</span> + <span class="orange">5</span> = ?</div>
+<div class="frame"><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><div class="slot"><i class="disc "></i></div><label class="slot one" for="uno" aria-label="Mover ficha"><i class="hole"></i><i class="disc gold"></i></label><label class="slot two" for="dos" aria-label="Mover ficha"><i class="hole"></i><i class="disc gold"></i></label></div>
+<div class="pool"><label class="slot one" for="uno" aria-label="Mover ficha"><i class="disc gold"></i></label><label class="slot two" for="dos" aria-label="Mover ficha"><i class="disc gold"></i></label><div class="slot"><i class="disc gold"></i></div><div class="slot"><i class="disc gold"></i></div><div class="slot"><i class="disc gold"></i></div></div></section>
+<div class="first"><div class="question"><div class="bubble">Toca los dos huecos blancos para llenarlos con fichas naranjas.</div></div></div>
+<div class="later"><div class="question"><div class="bubble">¿Cuántas fichas naranjas quedan fuera?</div></div><div class="picks"><label class="choice" for="pista1">2</label><label class="choice" for="pista1">4</label><label class="choice" for="tres">3</label></div><div class="feedback">Cuenta solo las fichas de abajo.</div></div>
+<div class="answer"><div class="question"><div class="bubble">¡Bien! Ahora suma 10 + 3.</div></div><div class="picks"><label class="choice" for="trece">13</label><label class="choice" for="pista2">12</label><label class="choice" for="pista2">14</label></div><div class="feedback">Desde 10, avanza tres números.</div></div>
+<div class="finish"><div class="question"><div class="bubble">¡Lo has conseguido! 8 + 5 = 10 + 3 = 13.</div></div><button class="primary" type="reset">Repetir</button></div>
+</form></div><div class="sr" role="status" style="position:absolute;clip-path:inset(100%)"></div></main>
+<script src="src/js/15-iconos.js"></script>
+<script>
+const embedded = window.frameElement?.id === 'fichas-decena';
+if (embedded) {
+ document.body.classList.add('embedded');
+ const back = document.querySelector('.brand');
+ back.textContent = '‹ Volver';
+ back.onclick = ev => { ev.preventDefault(); window.parent.volverDecena(); };
+} else {
+ document.querySelector('.brand').insertAdjacentHTML('afterbegin',logoMini(38));
+}
+const $=s=>document.querySelector(s), sets=[[8,5],[9,4],[7,6],[8,7],[6,5],[9,8],[7,5]];
+let a,b,round,stage,moves,show,drag;
+$('.reset').insertAdjacentHTML('afterbegin',ico('refresh',17));
+function start(i){round=i;[a,b]=sets[i];stage=0;moves=[];show=false;render()}
+function msg(s){$('.bubble span').textContent=s;$('.sr').textContent=s}
+window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel());
+function speak(){if(!window.speechSynthesis)return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(a+' más '+b+'. '+$('.bubble span').textContent);u.lang='es-ES';u.rate=.88;speechSynthesis.speak(u)}
+function counter(i,inside){
+ const movable=stage===0 && (inside||moves.length<10-a);
+ const tag=movable?'button':'div';
+ return `<${tag} class="slot" ${movable?`aria-label="${inside?'Devolver':'Mover'} ficha naranja ${i+1}" onclick="move(${i})" ${inside?'':`onpointerdown="grab(event,${i})"`}`:''}><i class="disc gold"></i></${tag}>`
+}
+function board(){
+ let cells='',pool='';
+ for(let i=0;i<10;i++){
+ const j=moves.findIndex(m=>m.to===i);
+ cells+=i<a?'<div class="slot"><i class="disc"></i></div>':j>=0?counter(moves[j].from,true):`<button class="slot" data-hole="${i}" aria-label="Llenar hueco ${i+1}" onclick="fill(${i})"><i class="hole"></i></button>`
+ }
+ for(let i=0;i<b;i++)pool+=moves.some(m=>m.from===i)?'<div class="slot"></div>':counter(i,false);
+ return `<div class="frame" role="group" aria-label="Marco de diez con ${a+moves.length} fichas">${cells}</div><div class="pool" role="group" aria-label="Fichas naranjas">${pool}</div>`
+}
+function fill(to){move(Array.from({length:b},(_,i)=>i).find(i=>!moves.some(m=>m.from===i)),to)}
+function move(from,to){
+ const j=moves.findIndex(m=>m.from===from);
+ if(j>=0)moves.splice(j,1);
+ else if(moves.length<10-a)moves.push({from,to:to??Number($('[data-hole]').dataset.hole)});
+ render(); ($('.pool button')||$('.primary'))?.focus({preventScroll:true})
+}
+// Un toque coloca la ficha en el primer hueco. Al arrastrar se elige el destino.
+function grab(e,i){
+ if(e.button!==0||drag||!e.isPrimary)return;
+ const el=e.currentTarget, d=el.firstChild, rect=d.getBoundingClientRect();
+ const x=e.clientX,y=e.clientY;
+ el.setPointerCapture(e.pointerId);drag=el;
+ let copy;
+ el.onpointermove=v=>{
+ if(!copy&&Math.hypot(v.clientX-x,v.clientY-y)<6)return;
+ if(!copy){copy=d.cloneNode();copy.classList.add('drag');copy.style.width=rect.width+'px';document.body.append(copy);d.classList.add('ghost')}
+ copy.style.left=v.clientX+'px';copy.style.top=v.clientY+'px';
+ };
+ el.onpointerup=el.onpointercancel=v=>{
+ drag=null;el.onpointermove=null;
+ if(!copy)return;
+ copy.remove();d.classList.remove('ghost');el.onclick=null;
+ const hole=document.elementFromPoint(v.clientX,v.clientY)?.closest('[data-hole]');
+ if(hole&&v.type==='pointerup')move(i,+hole.dataset.hole);
+ else{render();msg('Suelta la ficha en un hueco blanco o tócala una vez.')}
+ }
+}
+function next(){stage++;show=false;render();$('.choice,.primary')?.focus({preventScroll:true})}
+function answer(n,el){
+ if(n===(stage===1?a+b-10:a+b))return next();
+ el.disabled=true;
+ msg(stage===1?'Cuenta solo las fichas que quedan fuera del marco.':`Empieza en 10 y avanza ${a+b-10}. Puedes volver a mirar las fichas.`)
+}
+function hint(){
+ if(stage===0){$('.frame').classList.add('hint');const n=10-a-moves.length;msg(n===1?'¡Solo falta una ficha!':`Quedan ${n} huecos. Mueve una ficha a cada uno.`)}
+ else{show=!show;render()}
+}
+function render(){
+ if(drag){document.querySelector('.drag')?.remove();drag=null}
+ const rest=a+b-10, full=moves.length===10-a, win=stage===3;
+ const title=['Completa la decena','Cuenta las que quedan','Ahora, de cabeza','¡Lo has conseguido!'][stage];
+ const prompt=[full?`¡Ya tienes 10! Has movido ${moves.length} fichas.`:moves.length?'¡Bien! Sigue hasta llenar el marco.':'¿Cuántas fichas naranjas necesitas para llegar a 10?', '¿Cuántas fichas naranjas han quedado fuera?',`Tenías 10 y te quedaron ${rest}. ¿Cuánto es ${a} más ${b}?`,`Usaste ${10-a} fichas para completar 10 y quedaron ${rest}. ¡Sumar desde 10 es más fácil!`][stage];
+ const target=stage===1?rest:a+b;
+ const opts=[target-1,target,target+1];opts.push(...opts.splice(0,(stage+round)%3));
+ const choices=opts.map(n=>`<button class="choice" onclick="answer(${n},this)">${n}</button>`).join('');
+ const steps=['Completa','Cuenta','Calcula'].map((t,i)=>`<span class="${i<stage?'done':i===stage?'active':''}">${i<stage?'✓':i+1} ${t}</span>`).join('');
+ $('#exercise').innerHTML=`<div class="steps">${steps}</div><div class="layout"><section><h1>${title}</h1>
+ <div class="sum"><span class="blue">${stage===1?10:a}</span> + <span class="orange">${stage===1?'?':b}</span> ${stage===1?'':win?`= <span class="win">${a+b}</span>`:'= <span class="unknown">?</span>'}</div>
+ ${stage<2||show?board():''}
+ ${win?`<div class="result">10 + ${rest} = ${a+b}</div>${board()}`:''}
+ ${stage===0?`<div class="caption">${full?'El marco está lleno.':'Toca o arrastra las fichas naranjas.'}</div>`:''}</section>
+ <div><div class="question">${mascota(85,win||stage===0&&full?'feliz':'normal')}<div class="bubble"><span>${prompt}</span>${window.speechSynthesis && (!embedded || window.parent.vozDecena())?`<button aria-label="Escuchar" onclick="speak()">${ico('vol')}</button>`:''}</div></div>
+ <div class="actions">${win?`<button class="primary" onclick="start((round+1)%sets.length);window.scrollTo(0,0)">Otra suma ${ico('chev')}</button>`:stage===0?full?`<button class="primary" onclick="next()">Continuar ${ico('chev')}</button>`:`<button class="soft" onclick="hint()">${ico('bulb')} Pista</button>${moves.length?'<button class="soft" onclick="move(moves[moves.length-1].from)">Deshacer</button>':''}`:choices}</div>
+ ${stage===2?`<button class="soft" style="margin:15px auto" onclick="hint()">${show?'Ocultar':'Ver'} fichas</button>`:''}</div></div>`;
+ $('.sr').textContent=prompt;
+}
+start(0);$('.reset').removeAttribute('form');
+</script></html>

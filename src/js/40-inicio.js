@@ -18,6 +18,7 @@ function pintar() { aplicarTema(); aplicarDalton(); const A = $('#app'); A.inner
 /* ---------- Botón «atrás» del móvil: sube un nivel en vez de salir de la app ---------- */
 const PADRE = { tut: 'estr', juego: 'estr', estr: 'mapa', mapa: 'inicio', piedras: 'inicio', logros: 'inicio', quien: 'inicio', tablas: 'inicio', pin: 'inicio', res: 'estr', aulacfg: 'tz', proy: 'aulacfg', duelo: 'aulacfg', ficha: 'aulacfg', bingo: 'aulacfg', bingocart: 'bingo', bingojuego: 'bingo', informe: 'tz' };
 function atrasMovil() {
+  if (scr === 'decena') { volverDecena(); return true; }
   if (scr === 'ej' && SES) { const s = salirSesion(); SES = null; (0, eval)(s.replace('SES=null;', '')); return true; }
   if (scr === 'wel' && WEL > 0) { WEL--; pintar(); return true; }
   if (scr === 'tz' && TZ.sub) { TZ.sub = ''; pintar(); return true; }
@@ -166,6 +167,7 @@ SC.estr = () => {
   <div class="shead"><span class="gl t${e.tri}">${glifo(e)}</span><span><b>${esc(e.n)}</b><small>${esc(e.desc)}</small></span></div>
   ${fila(1, p.tut, 'Aprender', 'Mira cómo funciona el truco', "TUT=0;go('tut')")}
   ${fila(2, p.n > 0, 'Practicar', 'Paso a paso, con ayuda', "empezar('guiada')")}
+  ${e.id === 'completar10' ? `<button class="bt sec" onclick="abrirDecena()">${ico('game',22)}Practicar con fichas</button>` : ''}
   ${fila(3, p.est >= 3, 'Reto', '10 operaciones para ganar estrellas', "empezar('reto')", `<span class="es">${'★'.repeat(p.est || 0)}${'☆'.repeat(3 - (p.est || 0))}</span>`)}
   ${fila(4, false, 'Jugar', e.juego && e.juego.tipo === 'parejas' ? esc(e.juego.meta) : 'Operaciones rápidas', 'empezarJuego()')}
   ${tieneProblemas(e) ? fila(5, false, 'Problemas', 'El truco en situaciones de la vida', "empezar('problemas')") : ''}
@@ -184,3 +186,24 @@ SC.logros = () => {
   <div class="greet" style="justify-content:flex-start">${mascota(70, 'feliz')}<div><div class="hi" style="font-size:1.5rem">${nEst} estrellas</div><p>${dom} ${dom === 1 ? 'truco dominado' : 'trucos dominados'} · ${ej} ejercicios</p></div></div>
   ${L.map(([i, t, s, ok]) => `<div class="lc" style="${ok ? '' : 'opacity:.55'}"><span class="ico" style="${ok ? 'background:#FEF3C7;color:#B45309' : ''}">${ico(i, 24)}</span><span class="tx2"><b>${t}</b><small>${s}</small></span>${ok ? `<span style="color:var(--ok)">${ico('check', 24, 3)}</span>` : ''}</div>`).join('')}`;
 };
+
+// La práctica libre con fichas no altera las estrellas ni los tiempos del reto.
+let origenDecena = 'inicio';
+function abrirDecena() {
+  origenDecena = scr;
+  go('decena');
+}
+function vozDecena() { return EST.ajustes.voz; }
+function volverDecena() {
+  if (scr !== 'decena') return;
+  go(origenDecena);
+  if (origenDecena === 'inicio') {
+    const menu = document.getElementById('actividades');
+    if (menu) {
+      menu.hidden = false;
+      document.querySelector('[aria-controls="actividades"]').setAttribute('aria-expanded','true');
+      menu.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+SC.decena = () => '<iframe id="fichas-decena" title="Completa la decena" src="decena.html"></iframe>';
